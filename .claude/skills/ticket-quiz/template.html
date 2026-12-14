@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kviz tiketa</title>
+<meta name="claude:search" content="Kviz za proveru razumevanja arhitekture posle završenog tiketa. Pitanja sa ponuđenim odgovorima i objašnjenjem, plus otvorena pitanja sa ključnim tačkama. Na kraju se odgovori kopiraju i šalju na pregled.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d5a57,#a3a2b5);--line:light-dark(#e3e1de,#262839);--panel:light-dark(#f5f4f2,#151729);--acc:light-dark(#1d2bd8,#8b94ff);--ok:light-dark(#0f7a3d,#5fd38d);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+header.band{background:var(--acc);color:#fff}
+header p{margin:.4em 0 0;max-width:60ch;opacity:.92}
+h1{font:600 clamp(32px,5vw,48px)/1.05 Spectral,Georgia,serif;margin:0}
+.tag{font-size:14px;opacity:.85;margin:0 0 8px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.track{flex:1 1 160px;height:8px;background:var(--panel);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--acc);width:0;transition:width .3s}
+section.q{border-bottom:1px solid var(--line);padding-block:28px}
+.n{font:600 15px Inter,sans-serif;color:var(--acc);margin:0 0 6px}
+h2{font:500 clamp(20px,2.6vw,24px)/1.3 Spectral,Georgia,serif;margin:0 0 16px}
+.opts{display:grid;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{display:block;width:100%;text-align:start;min-height:44px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.why{margin-top:14px;padding:14px 16px;background:var(--panel);border-radius:8px}
+.why b{display:block;margin-bottom:4px}
+textarea{width:100%;min-height:130px;font:16px/1.5 Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+.ghost{margin-top:10px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.key{margin:0;padding-inline-start:20px}
+footer.band{background:var(--panel)}
+.score{font:600 clamp(32px,5vw,48px)/1 Spectral,Georgia,serif;color:var(--acc)}
+.main{min-height:48px;padding:10px 20px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;margin-top:16px}
+.small{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="tag" id="tag"></p>
+  <h1 id="title"></h1>
+  <p id="intro"></p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="prog"></span>
+  <div class="track"><div class="fill" id="fill"></div></div>
+</div></div>
+<main class="band"><div class="wrap" id="qs"></div></main>
+<footer class="band"><div class="wrap">
+  <div class="score" id="score"></div>
+  <p class="small" id="scoreNote">Odgovori na sva pitanja, pa kopiraj odgovore i nalepi ih u chat sa Claude-om na pregled.</p>
+  <button class="main" id="copy" type="button">Kopiraj odgovore za Claude-a</button>
+  <p class="small" id="copied" aria-live="polite"></p>
+</div></footer>
+<script>
+{
+/*QUIZ_DATA*/
+const QUIZ = {
+  id: "example",
+  issue: 0,
+  title: "Primer kviza",
+  intro: "Ovaj šablon se popunjava za svaki tiket.",
+  questions: [
+    { type: "choice", q: "Primer pitanja?", options: ["A", "B", "C"], answer: 1, why: "Objašnjenje zašto je B tačno." },
+    { type: "open", q: "Objasni tok podataka.", hint: "Pomenuti bar tri koraka.", key: ["Prvi korak", "Drugi korak"] }
+  ]
+};
+/*END_QUIZ_DATA*/
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const KEY = "quiz:" + QUIZ.id;
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+document.getElementById("tag").textContent = "Kviz · tiket #" + QUIZ.issue;
+document.getElementById("title").textContent = QUIZ.title;
+document.getElementById("intro").textContent = QUIZ.intro;
+document.title = "Kviz #" + QUIZ.issue + " " + QUIZ.title;
+
+const qs = document.getElementById("qs");
+qs.innerHTML = QUIZ.questions.map((q, i) => {
+  const head = `<p class="n">Pitanje ${i + 1} od ${QUIZ.questions.length}${q.type === "open" ? " · otvoreno" : ""}</p><h2>${esc(q.q)}</h2>`;
+  if (q.type === "choice") {
+    return `<section class="q" id="q${i}">${head}<div class="opts">${q.options.map((o, j) =>
+      `<button type="button" class="opt" id="q${i}o${j}" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join("")}</div>
+      <div class="why" id="w${i}" hidden><b></b><span>${esc(q.why)}</span></div></section>`;
+  }
+  return `<section class="q" id="q${i}">${head}${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ""}
+    <textarea id="t${i}" data-q="${i}" placeholder="Tvoj odgovor svojim rečima…"></textarea>
+    <button type="button" class="ghost" id="k${i}" data-k="${i}">Prikaži ključne tačke</button>
+    <div class="why" id="w${i}" hidden><b>Dobar odgovor pominje:</b><ul class="key">${q.key.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div></section>`;
+}).join("");
+
+function showChoice(i) {
+  const q = QUIZ.questions[i], pick = st[i];
+  if (pick === undefined) return;
+  q.options.forEach((_, j) => {
+    const b = document.getElementById(`q${i}o${j}`);
+    b.disabled = true;
+    if (j === q.answer) b.classList.add("ok");
+    else if (j === pick) b.classList.add("bad");
+  });
+  const w = document.getElementById("w" + i);
+  w.querySelector("b").textContent = pick === q.answer ? "Tačno." : "Nije tačno. Tačan odgovor je označen zelenom.";
+  w.hidden = false;
+}
+
+function update() {
+  const total = QUIZ.questions.length;
+  let done = 0, ok = 0, mc = 0;
+  QUIZ.questions.forEach((q, i) => {
+    if (q.type === "choice") { mc++; if (st[i] !== undefined) { done++; if (st[i] === q.answer) ok++; } }
+    else if ((st[i] || "").trim().length > 20) done++;
+  });
+  document.getElementById("prog").textContent = `Odgovoreno ${done}/${total} · tačno ${ok}/${mc} sa ponuđenim odgovorima`;
+  document.getElementById("fill").style.width = (100 * done / total) + "%";
+  document.getElementById("score").textContent = `${ok}/${mc}`;
+}
+
+qs.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.o !== undefined) { const i = +b.dataset.q; st[i] = +b.dataset.o; save(); showChoice(i); update(); }
+  if (b.dataset.k !== undefined) { const w = document.getElementById("w" + b.dataset.k); w.hidden = !w.hidden; b.textContent = w.hidden ? "Prikaži ključne tačke" : "Sakrij ključne tačke"; }
+});
+qs.addEventListener("input", e => {
+  if (e.target.tagName === "TEXTAREA") { st[e.target.dataset.q] = e.target.value; save(); update(); }
+});
+
+QUIZ.questions.forEach((q, i) => {
+  if (q.type === "choice") showChoice(i);
+  else document.getElementById("t" + i).value = st[i] || "";
+});
+update();
+
+document.getElementById("copy").addEventListener("click", async () => {
+  const lines = [`Kviz #${QUIZ.issue} ${QUIZ.title}`, ""];
+  QUIZ.questions.forEach((q, i) => {
+    lines.push(`${i + 1}. ${q.q}`);
+    if (q.type === "choice") {
+      const p = st[i];
+      lines.push(p === undefined ? "   (bez odgovora)" : `   Moj odgovor: ${q.options[p]} ${p === q.answer ? "(tačno)" : "(netačno, tačno: " + q.options[q.answer] + ")"}`);
+    } else lines.push("   Moj odgovor: " + ((st[i] || "").trim() || "(bez odgovora)"));
+    lines.push("");
+  });
+  const out = document.getElementById("copied");
+  try { await navigator.clipboard.writeText(lines.join("\n")); out.textContent = "Kopirano. Nalepi u chat."; }
+  catch (e) { out.textContent = "Kopiranje nije uspelo. Označi tekst ispod i kopiraj ručno."; const pre = document.createElement("pre"); pre.style.whiteSpace = "pre-wrap"; pre.textContent = lines.join("\n"); out.after(pre); }
+});
+}
+</script>
+</body>
+</html>

@@ -434,3 +434,7 @@ dist/
 # Azure / Bicep
 .azure/
 *.parameters.local.json
+
+# Claude Code: per-ticket quizzes (published as artifacts, not versioned)
+.claude/quizzes/
+.claude/settings.local.json
