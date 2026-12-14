@@ -17,8 +17,8 @@ Ask before anything that is hard to change: storage, data model, auth model, mod
 1. Branch from `main`: `<type>/<issue>-<slug>`, for example `docs/1-spec` or `feat/9-markdown-chunking`.
 2. Do the work. Keep issue checkboxes and docs in sync.
 3. Commit, push, and open a PR with `Closes #<issue>`.
-4. **Before the ticket is closed, run the `ticket-quiz` skill**: publish a quiz artifact about the architecture and how the app works, then review Marko's answers.
-5. Merge the PR or close the issue only after Marko confirms.
+4. **At the end of every ticket, run the `ticket-quiz` skill**: publish a quiz artifact about the architecture and how the app works, then review Marko's answers when he sends them.
+5. Marko merges the PR himself. The quiz is for learning and does **not** block the merge. Never merge on his behalf unless he asks.
 
 ## GitHub
 

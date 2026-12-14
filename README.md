@@ -26,6 +26,7 @@ An AI assistant that answers questions from internal documentation **with source
 | Retrieval | Azure AI Search: hybrid (BM25 + vector) + semantic ranker ([ADR-0001](docs/adr/0001-azure-ai-search-as-retrieval-store.md)) |
 | Ingestion | Azure Blob Storage → Azure Functions → Service Bus |
 | Auth | Entra ID, group-based security trimming ([ADR-0002](docs/adr/0002-entra-group-security-trimming.md)) |
+| Metadata & chat history | Azure Cosmos DB for NoSQL, serverless ([ADR-0004](docs/adr/0004-cosmos-db-for-metadata-conversations-feedback.md)) |
 | Frontend | Minimal React SPA + MSAL ([ADR-0003](docs/adr/0003-minimal-react-frontend.md)) |
 | Local dev | .NET Aspire |
 | Infra / CI | Bicep, GitHub Actions (OIDC) |
@@ -33,7 +34,7 @@ An AI assistant that answers questions from internal documentation **with source
 
 ## Documentation
 
-- [docs/SPEC.md](docs/SPEC.md): specification *(in progress)*
+- [docs/SPEC.md](docs/SPEC.md): specification (draft v1)
 - [docs/PLAN.md](docs/PLAN.md): phased delivery plan
 - [docs/adr/](docs/adr/): architecture decision records
 
