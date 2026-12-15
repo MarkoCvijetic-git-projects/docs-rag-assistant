@@ -1,15 +1,15 @@
 ---
 name: ticket-quiz
-description: Before closing ANY ticket/issue in this repo (before merging its PR, closing the issue or saying the ticket is done), publish an interactive quiz artifact with questions about the architecture and how the app works, so Marko can check he understood everything. Use also when the user asks for a quiz on a ticket.
+description: At the end of EVERY ticket/issue in this repo (once its PR is open), publish an interactive quiz artifact with questions about the architecture and how the app works, so Marko can check he understood everything. Use also when the user asks for a quiz on a ticket.
 ---
 
 # Ticket quiz
 
-Marko builds this project to learn AI engineering on .NET/Azure and to defend it in interviews. A ticket is **not done** until he has passed a short quiz about what the ticket changed and how it fits the whole system.
+Marko builds this project to learn AI engineering on .NET/Azure and to defend it in interviews. Every ticket ends with a short quiz about what the ticket changed and how it fits the whole system. The quiz is for learning: it does **not** block the merge.
 
 ## When
 
-At the end of every ticket: after the work is committed and the PR is open, **before** the PR is merged or the issue closed. Never close the ticket in the same turn as publishing the quiz. Wait for his answers.
+At the end of every ticket, after the work is committed and the PR is open. Marko merges PRs himself, whenever he wants, and may answer the quiz before or after merging.
 
 ## 1. Write the questions
 
@@ -57,4 +57,4 @@ Marko presses **Kopiraj odgovore za Claude-a** and pastes the result into the ch
 - For wrong `choice` answers: explain the concept again briefly, with a different angle or example than the `why`.
 - For `open` answers: say what is right, what is missing compared with `key`, and give a short model answer he could say in an interview.
 - If there are significant gaps (2+ wrong or a weak open answer), offer 2–3 follow-up questions in the chat before closing.
-- When he is satisfied, **ask** before merging the PR / closing the issue.
+- Do not merge PRs or close issues yourself unless he asks.

@@ -108,7 +108,7 @@ flowchart LR
     FN -->|upsert chunks| AIS[(Azure AI Search<br/>hybrid index)]
     API -->|hybrid query + group filter| AIS
     API -->|chat completion, embeddings| AOAI
-    API -->|documents, conversations, feedback| DB[(Metadata store<br/>ADR-0004)]
+    API -->|documents, conversations, feedback| DB[(Cosmos DB<br/>metadata, chats)]
     FN -->|status updates| DB
     API -->|groups overage| GRAPH[Microsoft Graph]
     API & FN -.->|OpenTelemetry| AI[Application Insights]
@@ -123,7 +123,7 @@ sequenceDiagram
     actor O as Document owner
     participant API
     participant Blob
-    participant DB as Metadata store
+    participant DB as Cosmos DB
     participant SB as Service Bus
     participant Fn as Ingestion Function
     participant AOAI as Azure OpenAI
@@ -157,7 +157,7 @@ sequenceDiagram
     participant G as Graph
     participant AOAI as Azure OpenAI
     participant AIS as AI Search
-    participant DB as Metadata store
+    participant DB as Cosmos DB
 
     U->>API: POST /api/chat/stream {conversationId?, question}
     API->>API: validate JWT, read groups claim
@@ -188,7 +188,7 @@ src/
   DocsRag.Domain/               Document, Chunk, Citation, Conversation, Feedback (no dependencies)
   DocsRag.Application/          use cases (CQRS handlers), ports: IRetriever, IDocumentParser,
                                 IChunker, IDocumentStore, IAnswerGenerator
-  DocsRag.Infrastructure/       adapters: AI Search, Blob, Service Bus, metadata store, Graph
+  DocsRag.Infrastructure/       adapters: AI Search, Blob, Service Bus, Cosmos DB, Graph
   DocsRag.Api/                  ASP.NET Core Web API, auth, SSE endpoints
   DocsRag.Ingestion.Functions/  Azure Functions (isolated worker), Service Bus trigger
   DocsRag.Evals/                eval runner (console app)
@@ -214,7 +214,7 @@ The dependency rule follows Clean Architecture: `Domain ← Application ← Infr
 | Function App | Ingestion worker | Flex Consumption | Isolated worker, .NET 10 |
 | API hosting | ASP.NET Core API | *open: Container Apps or App Service (decided in #36)* | SSE needs long-lived responses |
 | Static Web App | React SPA | Free | |
-| Metadata store | Documents, conversations, feedback | *open: ADR-0004* | |
+| Azure Cosmos DB for NoSQL | Documents metadata, conversations, feedback | Serverless | Per ADR-0004; `disableLocalAuth: true`, data-plane RBAC |
 | Key Vault | Only for anything that truly cannot use Entra ID (target: empty) | Standard | |
 | Application Insights + Log Analytics | Traces, metrics, logs | Pay-as-you-go | Daily cap in dev |
 | User-assigned Managed Identities | `id-api`, `id-ingestion` | n/a | Least-privilege RBAC per identity |
@@ -228,10 +228,12 @@ The dependency rule follows Clean Architecture: `Domain ← Application ← Infr
 | id-api | Search Index Data Reader | Search service |
 | id-api | Storage Blob Data Contributor | `documents` container |
 | id-api | Azure Service Bus Data Sender | ingestion queue |
+| id-api | Cosmos DB Built-in Data Contributor | `docsrag` database |
 | id-ingestion | Cognitive Services OpenAI User | OpenAI account |
 | id-ingestion | Search Index Data Contributor | Search service |
 | id-ingestion | Storage Blob Data Reader | `documents` container |
 | id-ingestion | Azure Service Bus Data Receiver | ingestion queue |
+| id-ingestion | Cosmos DB Built-in Data Contributor | `documents` container |
 
 ## 7. API
 
@@ -278,7 +280,7 @@ Evals run from the CLI (`DocsRag.Evals`) rather than an HTTP endpoint, so no lon
 
 ## 8. Data model
 
-The **search index** schema below is fixed by ADR-0001 and ADR-0002. The **metadata store** entities are logical: their physical design depends on ADR-0004.
+The **search index** schema below is fixed by ADR-0001 and ADR-0002. The **metadata** entities are stored in Cosmos DB (ADR-0004); §8.3 maps them to containers.
 
 ### 8.1 Search index `chunks-v1`
 
@@ -370,6 +372,15 @@ stateDiagram-v2
     Indexed --> Pending: new version / re-index
     Indexed --> Deleted: delete
 ```
+
+### 8.3 Physical model (Cosmos DB, ADR-0004)
+
+| Container | Partition key | Items | Main access patterns |
+|---|---|---|---|
+| `documents` | `/id` | `document` with embedded `versions[]` | Point read and write by id (ingestion status, ETag concurrency); cross-partition list of visible documents |
+| `conversations` | `/userId` | `conversation` and `message` (feedback embedded in the message) | Single-partition: user's conversations, messages of a conversation; cross-partition admin feedback report |
+
+Data access goes through the `Microsoft.Azure.Cosmos` SDK behind `IDocumentRepository` and `IConversationRepository`.
 
 ## 9. Ingestion: parsing and chunking
 
@@ -499,7 +510,6 @@ Recall@5 ≥ 0.85 · Groundedness ≥ 4/5 average · Refusal accuracy ≥ 0.9 ·
 
 | Decision | Tracked in | Blocks |
 |---|---|---|
-| Metadata store: Azure SQL vs Cosmos DB vs Table Storage | #2 (ADR-0004) | M3 upload API, M6 conversations and feedback |
 | Chat and embedding models | #3 (ADR-0005) | M1 indexing and generation |
 | API hosting: Container Apps vs App Service | #36 | M7 |
 | PDF parsing: PdfPig vs Document Intelligence | #20 | M3 |
