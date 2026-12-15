@@ -84,3 +84,22 @@ jobs:
             TestResults/*.trx
             CoverageReport/
           retention-days: 14
+
+  # Compiles the Bicep templates and runs the linter (infra/bicepconfig.json). No Azure login:
+  # this proves the templates are valid, it does not deploy anything.
+  bicep:
+    name: bicep
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and lint Bicep
+        run: |
+          az bicep install
+          az bicep build --file infra/main.bicep --stdout > /dev/null
+          az bicep build-params --file infra/main.dev.bicepparam --stdout > /dev/null

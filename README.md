@@ -63,7 +63,7 @@ dotnet user-secrets --project src/DocsRag.AppHost set ConnectionStrings:openai "
 dotnet user-secrets --project src/DocsRag.AppHost set ConnectionStrings:search "https://<name>.search.windows.net"
 ```
 
-The dev Azure resources and the role assignments for your account are created in #7.
+The dev Azure resources and the role assignments for your account are defined in Bicep: see [infra/README.md](infra/README.md) for the deploy, what-if and teardown commands.
 
 ### Build, test, run
 

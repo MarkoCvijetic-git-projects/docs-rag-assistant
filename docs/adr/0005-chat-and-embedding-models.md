@@ -62,7 +62,7 @@ The corpus is public Microsoft docs plus a fictional company (#8, #28), so there
 - Deployment names are neutral (`chat`, `embedding`), and model names live only in configuration and Bicep. Changing the model is a configuration change, not a code change. Code depends on `IChatClient` and `IEmbeddingGenerator<string, Embedding<float>>` (SPEC §7).
 - Token counting (SPEC §9.2) uses the `cl100k_base` encoding of `text-embedding-3-large` for chunk sizes. The prompt token budget uses the chat model's `o200k_base` encoding.
 - Prices per 1M tokens are kept in configuration (SPEC §12) and filled in from the Azure pricing page when the resources are provisioned (#7). They are not hard-coded in this ADR because they change.
-- The region is chosen in #7 and must offer both models with Global Standard deployments.
+- The region must offer both models with Global Standard deployments. The dev default is **Sweden Central** (`infra/main.dev.bicepparam`, #7); availability and quota are checked before the first deploy (`infra/README.md`).
 
 ## Consequences
 
