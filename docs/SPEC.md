@@ -220,6 +220,8 @@ The dependency rule follows Clean Architecture: `Domain ← Application ← Infr
 | User-assigned Managed Identities | `id-api`, `id-ingestion` | n/a | Least-privilege RBAC per identity |
 | Content Safety | Prompt Shields (M5) | S0 | |
 
+Dev resources for M1 (Azure OpenAI and AI Search, default region Sweden Central) are defined in `infra/` (#7). In dev the developer's own Entra identity gets the data-plane roles that `id-api` and `id-ingestion` get in Azure.
+
 ### RBAC (least privilege)
 
 | Identity | Role | Scope |

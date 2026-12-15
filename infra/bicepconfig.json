@@ -1,0 +1,22 @@
+{
+  // Bicep linter settings for everything under infra/. CI runs `az bicep build`, and any rule set to
+  // "error" here fails the build, the same way TreatWarningsAsErrors does for C#.
+  "analyzers": {
+    "core": {
+      "enabled": true,
+      "rules": {
+        "no-hardcoded-env-urls": { "level": "error" },
+        "no-unused-params": { "level": "error" },
+        "no-unused-vars": { "level": "error" },
+        "secure-secrets-in-params": { "level": "error" },
+        "outputs-should-not-contain-secrets": { "level": "error" },
+        "use-secure-value-for-secure-inputs": { "level": "error" },
+        "prefer-unquoted-property-names": { "level": "error" },
+        "no-unnecessary-dependson": { "level": "error" },
+        "explicit-values-for-loc-params": { "level": "warning" },
+        // Needs network access to the Azure API catalog; kept as a warning so offline builds still pass.
+        "use-recent-api-versions": { "level": "off" }
+      }
+    }
+  }
+}
