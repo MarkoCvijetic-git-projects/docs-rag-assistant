@@ -1,0 +1,39 @@
+# Dependabot opens a PR when a dependency has a new version or a security fix.
+# Each PR runs through CI like any other change, so an update that breaks the build never reaches main.
+version: 2
+
+updates:
+  # NuGet: versions live in Directory.Packages.props (Central Package Management), and Dependabot edits that file.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    labels: [dependencies]
+    groups:
+      # Packages released together are updated together, so one PR never leaves a family on mixed versions.
+      aspire:
+        patterns: ["Aspire.*"]
+      azure-functions:
+        patterns: ["Microsoft.Azure.Functions.*"]
+      opentelemetry:
+        patterns: ["OpenTelemetry*"]
+      microsoft-extensions-and-aspnetcore:
+        patterns: ["Microsoft.Extensions.*", "Microsoft.AspNetCore.*"]
+      testing:
+        patterns: ["xunit*", "Microsoft.Testing.*"]
+
+  # GitHub Actions: keeps the pinned commit SHAs in .github/workflows/ current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels: [dependencies]
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # npm for web/ is added together with the React app (package.json does not exist yet,
+  # and Dependabot reports an error for an ecosystem with no manifest).

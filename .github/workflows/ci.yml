@@ -1,0 +1,86 @@
+# Continuous integration: every pull request and every push to main must restore, pass the
+# formatting check, build without warnings and pass all tests. Branch protection on main
+# requires the "build-and-test" check below, so a red run blocks the merge.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A new push to the same PR cancels the run that is still going for the old commit.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: the job only reads the repo. Nothing here needs a write token.
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Picked up by Directory.Build.props (ContinuousIntegrationBuild) for deterministic builds.
+  CI: true
+
+jobs:
+  build-and-test:
+    name: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # Third-party actions are pinned to a full commit SHA, not a tag: a tag can be moved
+      # to malicious code, a SHA cannot. Dependabot keeps the SHAs (and the comments) up to date.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore DocsRag.slnx
+
+      - name: Check formatting
+        run: dotnet format DocsRag.slnx --no-restore --verify-no-changes --verbosity minimal
+
+      - name: Build
+        run: dotnet build DocsRag.slnx --no-restore --configuration Release
+
+      # Each test project writes its own Cobertura file and TRX result into TestResults/.
+      - name: Test
+        run: >
+          dotnet test --solution DocsRag.slnx --no-build --configuration Release
+          --coverage --coverage-output-format cobertura
+          --report-trx
+          --results-directory TestResults
+
+      # Merges the per-project coverage files into one report and writes a summary table
+      # onto the run page. Generated code under obj/ is excluded so it does not skew the numbers.
+      - name: Coverage report
+        if: ${{ !cancelled() }}
+        uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4 # 5.6.3
+        with:
+          reports: TestResults/*.cobertura.xml
+          targetdir: CoverageReport
+          reporttypes: Html;MarkdownSummaryGithub
+          filefilters: -**/obj/**
+
+      - name: Publish coverage summary
+        if: ${{ !cancelled() }}
+        run: cat CoverageReport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test results and coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: |
+            TestResults/*.trx
+            CoverageReport/
+          retention-days: 14
