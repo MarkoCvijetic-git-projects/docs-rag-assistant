@@ -394,7 +394,7 @@ Data access goes through the `Microsoft.Azure.Cosmos` SDK behind `IDocumentRepos
 | Word (.docx) | DocumentFormat.OpenXml | Heading styles → hierarchy; tables → Markdown tables |
 | PDF | UglyToad.PdfPig | Page numbers; heading detection is heuristic (font size). Azure AI Document Intelligence (layout) is evaluated as an alternative in #20 |
 
-Each parser produces a common intermediate model: `ParsedDocument { Title, Sections[ { HeadingPath, Text, Page? } ] }`.
+Each parser produces a common intermediate model: `ParsedDocument { Title, SourceType, SourceUrl?, Sections[ { Headings, Text, Page? } ] }`. `Headings` runs from the outermost to the innermost heading and leaves out the H1 that repeats the title, since the title is stored separately and prefixed to the embedded text (§9.3). `HeadingPath` is `Headings` joined with ` > `. Markdown is converted to plain text: markup is removed, while list markers, table rows (`a | b`) and fenced code blocks are kept.
 
 ### 9.2 Chunking strategies (selected by configuration, compared in evals)
 

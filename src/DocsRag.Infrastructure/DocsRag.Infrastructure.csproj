@@ -4,6 +4,14 @@
     Implements interfaces declared in Application. Never referenced by Domain or Application.
   -->
   <ItemGroup>
+    <!-- Markdown parser (CommonMark + extensions) that gives a syntax tree instead of HTML. -->
+    <PackageReference Include="Markdig" />
+    <!-- Token counting with the embedding model's encoding, so chunk sizes are real model tokens. -->
+    <PackageReference Include="Microsoft.ML.Tokenizers" />
+    <PackageReference Include="Microsoft.ML.Tokenizers.Data.Cl100kBase" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DocsRag.Application\DocsRag.Application.csproj" />
   </ItemGroup>
 </Project>
