@@ -37,19 +37,41 @@ An AI assistant that answers questions from internal documentation **with source
 ### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (version pinned in [`global.json`](global.json))
+- A container runtime: [Docker Desktop](https://www.docker.com/products/docker-desktop/) or [Podman](https://podman.io/) (for Podman, set `ASPIRE_CONTAINER_RUNTIME=podman`)
+- [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), signed in with `az login`, for Azure OpenAI and AI Search
 - Optional: Visual Studio 2026, Rider or VS Code with C# Dev Kit
 
-Container emulators (Azurite, Service Bus) and Azure resources are added in #5.
+### Local environment
+
+`dotnet run --project src/DocsRag.AppHost` starts everything with one command:
+
+| Resource | Locally | In Azure |
+|---|---|---|
+| `api` | .NET project | API hosting (#36) |
+| `ingestion` | Azure Functions project | Function App |
+| Blob container `documents` | Azurite (container) | Storage account |
+| Queue `ingestion` | Service Bus emulator (container, with its own SQL Server) | Service Bus |
+| Database `docsrag` (`documents`, `conversations`) | Cosmos DB emulator (container) | Cosmos DB serverless |
+| `openai`, `search` | **Real Azure resources** (no emulator exists) | Same |
+
+There are no keys anywhere. Azure OpenAI and AI Search are reached with `DefaultAzureCredential`, which locally uses your `az login` account. Set their endpoints once, in user secrets outside the repo:
+
+```bash
+dotnet user-secrets --project src/DocsRag.AppHost set ConnectionStrings:openai "https://<name>.openai.azure.com/"
+dotnet user-secrets --project src/DocsRag.AppHost set ConnectionStrings:search "https://<name>.search.windows.net"
+```
+
+The dev Azure resources and the role assignments for your account are created in #7.
 
 ### Build, test, run
 
 ```bash
 dotnet build DocsRag.slnx
-dotnet test --solution DocsRag.slnx
-dotnet run --project src/DocsRag.AppHost   # starts the API and the Aspire dashboard
+dotnet test --solution DocsRag.slnx        # no Docker or Azure needed
+dotnet run --project src/DocsRag.AppHost   # needs Docker running
 ```
 
-The AppHost prints the dashboard URL (with a login token). There you can see the API's logs, traces, metrics and health.
+The AppHost prints the dashboard URL (with a login token). There you can see every resource with its logs, traces, metrics and health. The first run pulls the emulator images and takes a few minutes.
 
 ### Solution layout
 
@@ -63,7 +85,7 @@ The AppHost prints the dashboard URL (with a login token). There you can see the
 | `src/DocsRag.Evals` | Eval runner (console) |
 | `src/DocsRag.ServiceDefaults` | Shared OpenTelemetry, health checks, resilience |
 | `src/DocsRag.AppHost` | Aspire orchestration for local development |
-| `tests/` | Unit tests (including architecture rules) and integration tests (xUnit v3) |
+| `tests/` | Unit tests (including architecture rules), integration tests and AppHost model tests (xUnit v3) |
 
 Build conventions: package versions in [`Directory.Packages.props`](Directory.Packages.props) (Central Package Management), shared build settings in [`Directory.Build.props`](Directory.Build.props) (nullable, warnings as errors, analyzers), and code style in [`.editorconfig`](.editorconfig).
 

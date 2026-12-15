@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Tests for the Aspire application model (AppHost.cs): which resources exist and how they are wired.
+    They build the model without starting it, so they need no Docker and no Azure access.
+    Full start-up tests (containers running, /health green) come later, once a container runtime is in CI.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" />
+    <PackageReference Include="Aspire.Hosting.Testing" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DocsRag.AppHost\DocsRag.AppHost.csproj" />
+  </ItemGroup>
+</Project>
