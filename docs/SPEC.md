@@ -474,7 +474,7 @@ Access control is verified by tests and an eval set. Leakage rate must be 0 (NFR
 
 | Set | Size (target) | Content |
 |---|---|---|
-| `msdocs-qa` | 50+ | Questions over the Microsoft docs corpus, with expected source chunks or sections and a reference answer |
+| `msdocs-qa` | 50+ | Questions over the Microsoft docs corpus (Cloud Adoption Framework in `corpus/caf/`, ADR-0006), with expected source chunks or sections and a reference answer |
 | `unanswerable` | 10+ | Plausible questions the corpus does not answer; expected: refusal |
 | `company-access` | 30+ | Fictional company questions, each tagged with the asking user's groups and whether they may get an answer |
 | `multi-turn` | 10+ | Follow-up questions that need conversation context (M4) |
