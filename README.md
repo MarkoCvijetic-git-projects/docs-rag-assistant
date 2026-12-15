@@ -1,5 +1,7 @@
 # docs-rag-assistant
 
+[![CI](https://github.com/MarkoCvijetic-git-projects/docs-rag-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MarkoCvijetic-git-projects/docs-rag-assistant/actions/workflows/ci.yml)
+
 An AI assistant that answers questions from internal documentation **with source citations**, built on .NET 10 and Azure.
 
 > **Q:** How many days of annual leave do I get after 5 years?
@@ -69,7 +71,12 @@ The dev Azure resources and the role assignments for your account are created in
 dotnet build DocsRag.slnx
 dotnet test --solution DocsRag.slnx        # no Docker or Azure needed
 dotnet run --project src/DocsRag.AppHost   # needs Docker running
+
+# Same test run as CI, with coverage (Cobertura) and TRX results in TestResults/
+dotnet test --solution DocsRag.slnx --coverage --coverage-output-format cobertura --report-trx --results-directory TestResults
 ```
+
+CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`: format check, build with warnings as errors, all tests, and a coverage summary on the run page. `main` is protected: changes go through a pull request and the CI check must pass. Dependabot (`.github/dependabot.yml`) opens weekly update PRs for NuGet packages and GitHub Actions.
 
 The AppHost prints the dashboard URL (with a login token). There you can see every resource with its logs, traces, metrics and health. The first run pulls the emulator images and takes a few minutes.
 

@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    MSBuild stops at the first Directory.Build.props it finds walking up from a project,
+    so this file imports the repo-level one first and then adds what every test project needs.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <ItemGroup>
+    <!-- Gives every test project the coverage and TRX report options, so CI does not have to list them one by one. -->
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
+  </ItemGroup>
+</Project>
