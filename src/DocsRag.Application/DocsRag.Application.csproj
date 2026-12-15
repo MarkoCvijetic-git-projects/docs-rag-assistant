@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Use cases and the interfaces they need (IRetriever, IDocumentParser, IChunker, ...).
+    Depends only on Domain. Implementations of the interfaces live in Infrastructure
+    (Dependency Inversion: the inner layer owns the abstraction, the outer layer implements it).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\DocsRag.Domain\DocsRag.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -32,6 +32,41 @@ An AI assistant that answers questions from internal documentation **with source
 | Infra / CI | Bicep, GitHub Actions (OIDC) |
 | Observability | OpenTelemetry, Application Insights |
 
+## Getting started
+
+### Prerequisites
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (version pinned in [`global.json`](global.json))
+- Optional: Visual Studio 2026, Rider or VS Code with C# Dev Kit
+
+Container emulators (Azurite, Service Bus) and Azure resources are added in #5.
+
+### Build, test, run
+
+```bash
+dotnet build DocsRag.slnx
+dotnet test --solution DocsRag.slnx
+dotnet run --project src/DocsRag.AppHost   # starts the API and the Aspire dashboard
+```
+
+The AppHost prints the dashboard URL (with a login token). There you can see the API's logs, traces, metrics and health.
+
+### Solution layout
+
+| Project | Role |
+|---|---|
+| `src/DocsRag.Domain` | Entities and value objects, no dependencies |
+| `src/DocsRag.Application` | Use cases and ports (`IRetriever`, `IChunker`, ...) |
+| `src/DocsRag.Infrastructure` | Adapters: AI Search, Blob, Service Bus, Cosmos DB, model clients |
+| `src/DocsRag.Api` | ASP.NET Core Web API |
+| `src/DocsRag.Ingestion.Functions` | Azure Functions (isolated worker) for ingestion |
+| `src/DocsRag.Evals` | Eval runner (console) |
+| `src/DocsRag.ServiceDefaults` | Shared OpenTelemetry, health checks, resilience |
+| `src/DocsRag.AppHost` | Aspire orchestration for local development |
+| `tests/` | Unit tests (including architecture rules) and integration tests (xUnit v3) |
+
+Build conventions: package versions in [`Directory.Packages.props`](Directory.Packages.props) (Central Package Management), shared build settings in [`Directory.Build.props`](Directory.Build.props) (nullable, warnings as errors, analyzers), and code style in [`.editorconfig`](.editorconfig).
+
 ## Documentation
 
 - [docs/SPEC.md](docs/SPEC.md): specification (draft v1)

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Aspire AppHost: local orchestration only, never deployed.
+    `dotnet run` here builds and starts every service plus the Aspire dashboard (logs, traces, metrics).
+    Services are added by path in AppHost.cs (Aspire 17+), so no ProjectReference is needed here.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Aspire stores parameters (e.g. Azure resource names) in user secrets, outside the repo. -->
+    <UserSecretsId>5d0c7c33-4f43-4b0f-9a52-1f4d4c4a7e21</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <!-- AddDotnetProject(name, path): runs a .NET project as an Aspire resource. -->
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+  </ItemGroup>
+</Project>

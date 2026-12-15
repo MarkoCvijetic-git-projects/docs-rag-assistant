@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Console eval runner (M2): runs the golden question set through the real pipeline
+    and writes metrics (recall@k, MRR, groundedness, cost) to docs/evals/.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocsRag.Application\DocsRag.Application.csproj" />
+    <ProjectReference Include="..\DocsRag.Infrastructure\DocsRag.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

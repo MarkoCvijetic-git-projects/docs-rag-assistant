@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Adapters to the outside world: Azure AI Search, Blob Storage, Service Bus, Cosmos DB, model clients.
+    Implements interfaces declared in Application. Never referenced by Domain or Application.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\DocsRag.Application\DocsRag.Application.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Fast tests with no I/O: domain logic, chunking, prompt building, and architecture rules. -->
+  <PropertyGroup>
+    <!-- xUnit v3 test projects are executables (Microsoft.Testing.Platform runs them directly). -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DocsRag.Domain\DocsRag.Domain.csproj" />
+    <ProjectReference Include="..\..\src\DocsRag.Application\DocsRag.Application.csproj" />
+    <ProjectReference Include="..\..\src\DocsRag.Infrastructure\DocsRag.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

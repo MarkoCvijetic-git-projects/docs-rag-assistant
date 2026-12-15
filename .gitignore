@@ -438,3 +438,6 @@ dist/
 # Claude Code: per-ticket quizzes (published as artifacts, not versioned)
 .claude/quizzes/
 .claude/settings.local.json
+
+# Azure Functions local settings (may hold connection strings): copy local.settings.sample.json
+local.settings.json

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Azure Functions, isolated worker model: our code runs in its own .NET 10 process,
+    separate from the Functions host, so we pick our own .NET and package versions.
+    Ingestion pipeline (parse, chunk, embed, index) is added in M1/M3.
+  -->
+  <PropertyGroup>
+    <AzureFunctionsVersion>V4</AzureFunctionsVersion>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Azure.Functions.Worker" />
+    <PackageReference Include="Microsoft.Azure.Functions.Worker.OpenTelemetry" />
+    <!-- Build-time only: generates the function metadata the host reads at startup. -->
+    <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocsRag.Application\DocsRag.Application.csproj" />
+    <ProjectReference Include="..\DocsRag.Infrastructure\DocsRag.Infrastructure.csproj" />
+    <ProjectReference Include="..\DocsRag.ServiceDefaults\DocsRag.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="host.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Local-only settings: never published to Azure (app settings come from Bicep there). -->
+    <None Update="local.settings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+</Project>
