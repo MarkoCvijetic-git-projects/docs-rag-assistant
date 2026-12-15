@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DocsRag.Api/DocsRag.Api.csproj" />
+    <Project Path="src/DocsRag.AppHost/DocsRag.AppHost.csproj" />
+    <Project Path="src/DocsRag.Application/DocsRag.Application.csproj" />
+    <Project Path="src/DocsRag.Domain/DocsRag.Domain.csproj" />
+    <Project Path="src/DocsRag.Evals/DocsRag.Evals.csproj" />
+    <Project Path="src/DocsRag.Infrastructure/DocsRag.Infrastructure.csproj" />
+    <Project Path="src/DocsRag.Ingestion.Functions/DocsRag.Ingestion.Functions.csproj" />
+    <Project Path="src/DocsRag.ServiceDefaults/DocsRag.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DocsRag.IntegrationTests/DocsRag.IntegrationTests.csproj" />
+    <Project Path="tests/DocsRag.UnitTests/DocsRag.UnitTests.csproj" />
+  </Folder>
+</Solution>

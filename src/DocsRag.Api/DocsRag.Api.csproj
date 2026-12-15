@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Composition root of the HTTP API: wires Application use cases to Infrastructure adapters. -->
+  <ItemGroup>
+    <ProjectReference Include="..\DocsRag.Application\DocsRag.Application.csproj" />
+    <ProjectReference Include="..\DocsRag.Infrastructure\DocsRag.Infrastructure.csproj" />
+    <ProjectReference Include="..\DocsRag.ServiceDefaults\DocsRag.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+# Normalize line endings: LF in the repository and in working copies on every OS,
+# so Windows and Linux (CI) see identical files and `dotnet format` agrees everywhere.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: never touch
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Innermost layer: entities and value objects (Document, Chunk, Citation, Feedback).
+    No project references and no infrastructure packages: it must not know about Azure, HTTP or databases.
+  -->
+</Project>

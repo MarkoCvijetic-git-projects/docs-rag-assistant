@@ -201,7 +201,7 @@ infra/                          Bicep
 docs/                           SPEC, PLAN, ADRs, eval results
 ```
 
-The dependency rule follows Clean Architecture: `Domain ← Application ← Infrastructure / Api / Functions`. Model access goes through `Microsoft.Extensions.AI` (`IChatClient`, `IEmbeddingGenerator<string, Embedding<float>>`), so a provider can be swapped or faked in tests.
+The dependency rule follows Clean Architecture: `Domain ← Application ← Infrastructure / Api / Functions`. It is enforced by architecture tests in `DocsRag.UnitTests`: Domain and Application may not reference outer projects or infrastructure packages (Azure SDKs, ASP.NET Core, OpenTelemetry). Model access goes through `Microsoft.Extensions.AI` (`IChatClient`, `IEmbeddingGenerator<string, Embedding<float>>`), so a provider can be swapped or faked in tests.
 
 ## 6. Azure resources
 
