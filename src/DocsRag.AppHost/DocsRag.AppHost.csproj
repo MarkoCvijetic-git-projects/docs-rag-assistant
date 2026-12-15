@@ -1,12 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     Aspire AppHost: local orchestration only, never deployed.
-    `dotnet run` here builds and starts every service plus the Aspire dashboard (logs, traces, metrics).
+    `dotnet run` here builds and starts every service, the local emulators (containers)
+    and the Aspire dashboard (logs, traces, metrics, health).
     Services are added by path in AppHost.cs (Aspire 17+), so no ProjectReference is needed here.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <!-- Aspire stores parameters (e.g. Azure resource names) in user secrets, outside the repo. -->
+    <!-- Connection strings for the real Azure resources (OpenAI, AI Search) live in user secrets, outside the repo. -->
     <UserSecretsId>5d0c7c33-4f43-4b0f-9a52-1f4d4c4a7e21</UserSecretsId>
   </PropertyGroup>
 
@@ -14,5 +15,10 @@
     <PackageReference Include="Aspire.Hosting.AppHost" />
     <!-- AddDotnetProject(name, path): runs a .NET project as an Aspire resource. -->
     <PackageReference Include="Aspire.Hosting.Dotnet" />
+    <!-- Each Azure hosting package can model the real Azure resource or run its emulator as a container. -->
+    <PackageReference Include="Aspire.Hosting.Azure.CosmosDB" />
+    <PackageReference Include="Aspire.Hosting.Azure.Functions" />
+    <PackageReference Include="Aspire.Hosting.Azure.ServiceBus" />
+    <PackageReference Include="Aspire.Hosting.Azure.Storage" />
   </ItemGroup>
 </Project>
