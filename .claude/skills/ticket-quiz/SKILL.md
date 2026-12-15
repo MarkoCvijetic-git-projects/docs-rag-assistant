@@ -26,6 +26,11 @@ Focus, in this order:
 
 Avoid trivia (exact numbers, package names) unless the number *is* the point (e.g. groups overage at 200).
 
+The template shuffles the options of each `choice` question (seeded by `id`), so the position of the correct answer is random. Because of that:
+
+- never refer to an option by position in `why` ("option 1", "the first one"); quote its content instead
+- keep the correct option about as long and as specific as the distractors, since a noticeably longer or more precise option gives the answer away
+
 ## 2. Build the page
 
 1. Copy `.claude/skills/ticket-quiz/template.html` to `.claude/quizzes/<issue>-<short-slug>.html` (folder is git-ignored).
