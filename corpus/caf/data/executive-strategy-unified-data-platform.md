@@ -1,0 +1,79 @@
+---
+title: "Unified data platform adoption"
+description: "Discover how Microsoft Fabric, Microsoft Purview, and Azure help organizations get more business value out of their data and prepare their data and unify their data platform for AI and analytics."
+source_url: https://learn.microsoft.com/azure/cloud-adoption-framework/data/executive-strategy-unified-data-platform
+source_commit: 2348ff3b394675f7b608efeb53f1eb741f2b9698
+license: CC-BY-4.0
+---
+
+# Unified data platform adoption
+
+*This article provides an executive overview of a unified data platform and answers the key questions decision makers need to make an informed adoption decision.*
+
+Every organization wants its data to drive confident business decisions. Data must be trusted, easy to reuse for analytics and AI, and secure by default. For most organizations, this goal is hard to achieve. Data is spread across systems and teams. Standards vary. Governance is inconsistent. These issues make analytics and AI difficult to use with confidence.
+
+Many organizations are addressing this challenge by unifying their data platform with Microsoft Fabric. Fabric enables teams to create trusted data products that can be governed and securely used for analytics and AI across the organization. This guidance provides decision makers with the framework they need to make that shift and establish a unified data foundation.
+
+## Solutions and decision tree
+
+**Conceptual**
+
+*[Image: High‑level diagram showing Microsoft Fabric at the center of a unified data platform. Data from enterprise sources, such as on‑premises systems, Microsoft services, and public cloud platforms, flows into Fabric, where you organize it as shared data products. These data products are then used across the organization to support analytics, AI systems, and reporting, including Power BI and data science workloads. Fabric connects with Azure for governance, security, and monitoring, while Azure workloads run alongside it as needed. The overall flow shows data coming into Fabric, being governed and standardized, and then powering AI, analytics, and business insights across the organization.]*
+
+*Conceptual architecture of a unified data platform for AI and analytics.*
+
+**Decision tree**
+
+*[Image: Diagram showing a decision tree for unifying your data platform for leaders and decision makers.]* The flow asks a series of yes-or-no questions. Each "Yes" leads to specific guidance. The first question asks whether the organization needs help with understanding data priorities or building skills to get more value from data. If yes, the guidance is to prepare people through roles, training, and readiness activities. The second question asks whether the organization needs a unified way to access data across clouds and workloads to support analytics and AI. If yes, the guidance is to use Microsoft Fabric as the unified data platform. The third question asks whether the organization needs help with turning operational data into business value or securely feeding data into AI systems, such as Microsoft Foundry. If yes, the guidance is to integrate Azure services with Fabric. Fourth question asks whether the organization needs help with controlling access to data or with securing data consistently. If yes, the guidance is to set governance and security baselines using Microsoft Purview and related controls. Fifth question asks whether the organization needs help with setting consistent organizational standards to process, secure, and consume data products for analytics and AI. If yes, the guidance is to set operational standards for data products, security, and lifecycle management. The flow ends by pointing to adopting AI and adopting AI agents once the unified data platform and standards are in place.
+
+*Microsoft's decision tree to guide your unified data platform.*
+
+## Why a unified data platform?
+
+Most business and technology leaders understand the cost of fragmented data. What often holds them back is the belief that fixing it requires large, risky migrations. Microsoft Fabric takes a different approach and delivers value without disruption. Key benefits include:
+
+- **Minimal business disruption:** Fabric connects to existing systems by using virtualization (shortcuts) and selective replication (mirroring). Teams can unify access to data without interrupting current operations.
+
+- **Built‑in governance:** Fabric brings data engineering, analytics, and BI into a single platform. Security and governance policies are defined once and applied consistently, instead of being recreated and enforced differently across multiple tools.
+
+- **Foundation for AI and analytics:** Fabric enables organizations to produce reusable, high‑quality data products. These trusted products speed up analytics and AI initiatives. [Fabric IQ](https://learn.microsoft.com/fabric/iq/overview) helps unify and contextualize data. [Foundry IQ](https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-foundry-iq) allows Microsoft Foundry agents to reason over governed, trusted data.
+
+## What level of investment is required?
+
+Unifying the data platform is an investment in capability, not a wholesale replacement of every system. The goal is to keep using your existing data systems and build a shared foundation that can grow over time. Key cost factors include:
+
+- **Microsoft Fabric cost factors:** Primary [cost factors](https://azure.microsoft.com/pricing/details/microsoft-fabric/) include (see Figure 2):
+
+  - **Compute:** The compute capacity you create (Fabric capacities).
+  - **Storage:** The storage you use in OneLake.
+  - **Replication:** The data replication you perform (Mirroring).
+  - **Power BI:** Ensure that users have either sufficient Microsoft Fabric capacity that includes Power BI access or separate Power BI [licenses](https://learn.microsoft.com/fabric/enterprise/licenses#licensing-scenario-summary), as summarized in the licensing guidance.
+
+    *[Image: Diagram showing Microsoft Fabric with OneLake at the center as a unified data lake. At the bottom, multiple data sources feed into OneLake, including cloud storage and SaaS systems through shortcuts and virtualization, databases through mirroring, and other external sources. OneLake provides built‑in data tools for the full data lifecycle. It includes ingestion, engineering, warehousing, real‑time analytics, data science, and visualization with Power BI. The diagram emphasizes that data is stored once in OneLake and reused across analytics, data science, and reporting, with governance applied through Microsoft Purview.]*
+    *Figure 2. Microsoft Fabric capabilities to create business value from data.*
+
+- **Microsoft Purview cost factors:** Use Microsoft Purview for unified data governance and compliance. Purview provides a centralized data catalog, data classification, and policy enforcement across your entire data estate. The data can be in OneLake, Azure, on-premises, third-party SaaS, or other cloud platforms. Key [Purview cost factors](https://azure.microsoft.com/pricing/details/purview/) include [subscription-based licensing](https://www.microsoft.com/security/business/purview-suite-pricing?activetab=pivot:overviewtab) and [consumption-based capabilities](https://azure.microsoft.com/pricing/details/purview/#overview). Budget for both ongoing licensing and the volume of data and services you govern with Purview.
+
+- **Azure cost factors:** You use Azure subscriptions to host Fabric compute (capacities) and your Microsoft Purview account. There's no extra cost for Azure subscriptions. If you integrate other Azure services, such as Azure Databricks or Azure Machine Learning, into your unified platform, remember these services have their own pricing models. Plan for those costs. See cost factors for [Azure Databricks](https://azure.microsoft.com/pricing/details/databricks/) and [Azure Machine Learning](https://azure.microsoft.com/pricing/details/machine-learning/).
+
+## How long until you see value?
+
+Microsoft Fabric is designed to deliver value quickly. Time to value is short because unification doesn't depend on full migration. Teams can start with a small set of high‑value data products. Each step adds value while limiting risk. In practice, many organizations see value within weeks for initial analytics or AI scenarios. As Fabric becomes the standard foundation for data products, analytics, and AI, value grows through reuse and consistent standards across the organization.
+
+## How to create a unified data platform?
+
+Microsoft's Cloud Adoption Framework outlines a four-step framework for unifying your data platform. The process spans planning and organizing your data strategy. It covers architecture decisions. It also helps you set governance and security baselines and define operational standards.
+
+1. **[Planning](https://learn.microsoft.com/azure/cloud-adoption-framework/data/planning-unified-data-platform)**: Learn how to establish data ownership and prioritize the resources needed to create and sustain valuable data products.
+
+2. **[Architecture](https://learn.microsoft.com/azure/cloud-adoption-framework/data/architecture-unified-data-platform)**: Learn how to design a unified data platform architecture across Azure, Microsoft Fabric, and Microsoft Purview.
+
+3. **[Data governance](https://learn.microsoft.com/azure/cloud-adoption-framework/data/data-governance-unified-data-platform)**: Learn how to establish organization-wide governance and security requirements for data across your data estate.
+
+4. **[Fabric governance](https://learn.microsoft.com/azure/cloud-adoption-framework/data/fabric-governance-unified-data-platform)**: Learn how to govern Microsoft Fabric so data domains can operate securely and reliably within organization-wide requirements.
+
+4. **[Operational standards](https://learn.microsoft.com/azure/cloud-adoption-framework/data/operational-standards-unified-data-platform)**: Learn how to establish consistent standards for creating and using trusted data products across your organization.
+
+## Next step
+
+> [Planning for a unified data platform](https://learn.microsoft.com/azure/cloud-adoption-framework/data/planning-unified-data-platform)

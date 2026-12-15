@@ -1,0 +1,115 @@
+---
+title: "What is an Azure landing zone?"
+description: "An Azure landing zone is a proven and flexible architecture for governing, securing, and scaling a multi-subscription Azure environment. An Azure landing zone consists of a Platform landing zone and one or more workload landing zones"
+source_url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/
+source_commit: 2348ff3b394675f7b608efeb53f1eb741f2b9698
+license: CC-BY-4.0
+---
+
+# What is an Azure landing zone?
+
+The Ready phase of the Cloud Adoption Framework helps you design your Azure landing zone to meet your organization's requirements. An Azure landing zone is a proven and flexible architecture for governing, securing, and scaling a multi-subscription Azure environment. An Azure landing zone consists of two components:
+
+- **Platform landing zone:** The centralized foundation that establishes governance, security, and shared resources for all your Azure workloads.
+
+- **Workload landing zones:** The environments where workload teams deploy and operate workload resources within the guardrails of the platform landing zone. *A workload is a collection of Azure resources, code, AI models, data, and infrastructure that work together to achieve a defined business outcome*.
+
+You can implement each component of your Azure landing zone in one of two ways:
+
+- **Accelerators**: Microsoft-provided accelerators for both platform landing zone and workload landing zone scenarios use infrastructure as code to deploy Azure environments based on recommended practices.
+
+- **Custom build**: You design and build the solution internally or with support from Microsoft or Microsoft partners.
+
+For most organizations, accelerators provide the fastest path to a deployment that aligns with Microsoft's recommended practices.
+
+## Azure landing zone architecture
+
+Every Azure landing zone starts with the platform landing zone. Before you build a platform landing zone, define organizational requirements across the Azure landing zone [design areas](https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-areas). These decisions determine how you design your Azure landing zone. 
+
+### Conceptual architectures
+
+Conceptual architecture diagrams help you understand the core components of an Azure landing zone and how they work together. Start with these diagrams to understand the relationship between the platform landing zone, workload landing zones, and Microsoft solutions.
+
+**Conceptual**
+
+*[Image: Diagram showing a conceptual view of an Azure landing zone.]* Layered architecture diagram. A top banner labeled "Unified identity, security, and governance" contains Microsoft Agent 365, Microsoft Defender, Microsoft Entra, and Microsoft Purview. Below, a large Azure landing zone box contains a platform landing zone centered above a workload landing zones section. The workload landing zones section contains three workload landing zone boxes representing Azure workloads. Beneath the workloads, a Microsoft Foundry and Foundry IQ box connects by dashed arrows to the workload landing zones, indicating optional AI capabilities for selected workloads.
+
+*Conceptual Azure landing zone architecture. Download a [PowerPoint file](https://arch-center.azureedge.net/cloud-adoption-framework-conceptual-azure-landing-zone-architecture-v3.pptx) of this architecture.* 
+
+**Conceptual + enterprise integration**
+
+*[Image: Diagram showing a conceptual Azure landing zone architecture and how it integrates with your Microsoft enterprise architecture.]* Layered architecture diagram. A top banner labeled "Unified identity, security, and governance" contains Microsoft Agent 365, Microsoft Defender, Microsoft Entra, and Microsoft Purview. Below, a large Azure landing zone box contains a platform landing zone centered above a workload landing zones section. The workload landing zones section contains three workload landing zone boxes representing Azure workloads. Beneath the workloads, a Microsoft Foundry and Foundry IQ box connects by dashed arrows to the workload landing zones, indicating optional AI capabilities for selected workloads. Beneath the Azure landing zone, Microsoft Copilot Studio, Microsoft Fabric, and Microsoft 365 are shown as integrated business, data, and AI solutions. At the bottom, data sources including on-premises systems, Dataverse, Microsoft 365, Azure workloads, and other clouds connect to these solutions. Bidirectional arrows indicate integration between data sources, Microsoft platforms, and Azure workloads.
+
+*Conceptual Azure landing zone architecture plus enterprise integration with Microsoft solutions. Download a [PowerPoint file](https://arch-center.azureedge.net/cloud-adoption-framework-conceptual-azure-landing-zone-architecture-v3.pptx) of this architecture.* 
+
+**Detailed conceptual**
+
+*[Image: Diagram showing a detailed conceptual view of an Azure landing zone.]* A top section labeled "Unified identity, security, and governance across Azure, Microsoft, multicloud, and on-premises environments" contains Microsoft Agent 365, Microsoft Defender, Microsoft Entra, and Microsoft Purview. Below, a large Azure landing zone box contains the platform landing zone and multiple workload landing zones. The platform landing zone, managed by platform teams, contains management groups hierarchy with separation between centralized platform resources for security, management, networking and connectivity, and identity. Azure Policy and Azure RBAC are shown because they get applied to the management groups. A callout indicates the platform team's responsibility for centralized distribution of workload landing zones to workload teams. The Workload landing zones section shows how workloads are organized under the Azure landing zone architecture. Workloads are grouped into Internal, Online, and Local categories. Each workload receives a dedicated workload landing zone that contains all environments associated with that workload. Typical environments include development, test, and production, with each environment consisting of one or more Azure subscriptions. Internal workload examples include a Microsoft Fabric compute landing zone and a data and AI workload landing zone that uses services such as Azure Machine Learning, Azure Databricks, AI on Azure Infrastructure, and Azure Data Lake Storage. The diagram also shows that Microsoft Foundry resources can be added to workload environments where AI capabilities are required. Workload teams manage the workload landing zones, which remain separate from the platform landing zone managed by platform teams.
+
+*Detailed conceptual Azure landing zone architecture. Download a [PowerPoint file](https://arch-center.azureedge.net/cloud-adoption-framework-conceptual-azure-landing-zone-architecture-v3.pptx) of this architecture.* 
+
+**Detailed conceptual + enterprise integration**
+
+*[Image: Diagram showing a detailed conceptual view of an Azure landing zone and how it integrates with your Microsoft enterprise architecture.]* Detailed Azure landing zone architecture diagram. A top layer labeled "Unified identity, security, and governance" spans the environment and includes Microsoft Agent 365, Microsoft Defender, Microsoft Entra, and Microsoft Purview. Below, the Azure landing zone is divided into a platform landing zone and workload landing zones. The platform landing zone contains a tenant root group with a management group hierarchy. Management groups organize centralized platform resources for security, management, identity, and connectivity. Azure Policy and Azure RBAC are applied across the hierarchy. Workload landing zones are grouped into Internal, Online, and Local categories, with separate management groups for sandbox and decommissioned resources. The workload landing zones section shows example workloads. Each workload has a dedicated workload landing zone that contains production, test, and development environments. Example internal workloads include Microsoft Fabric compute and a data and AI workload. Microsoft Foundry connects to workload landing zones, indicating that AI capabilities can be added to selected workload environments. Beneath the Azure landing zone, Microsoft Copilot Studio, Microsoft Fabric, and Microsoft 365 are shown as integrated business, data, and AI solutions. At the bottom, data sources including on-premises systems, Dataverse, Microsoft 365, Azure workloads, and other clouds connect to these solutions. Bidirectional arrows indicate integration between data sources, Microsoft platforms, and Azure workloads.
+
+*Detailed conceptual Azure landing zone architecture plus enterprise integration with Microsoft solutions. Download a [PowerPoint file](https://arch-center.azureedge.net/cloud-adoption-framework-conceptual-azure-landing-zone-architecture-v3.pptx) of this architecture.* 
+
+### Reference architectures 
+
+Reference architecture diagrams show recommended Azure landing zone implementation patterns and deployment models. Use these diagrams to understand how management groups, subscriptions, networking, and governance controls are organized in hub-and-spoke, Azure Virtual WAN, and other architecture designs.
+
+**Hub-Spoke**
+
+*[Image: Diagram that shows an Azure landing zone using a hub and spoke networking topology.]* At the top, an Enterprise Agreement/Microsoft Customer Agreement (A) shows a billing hierarchy leading to a subscription, alongside Identity and access management (B) and Microsoft Entra ID, which connects to on-premises Active Directory Domain Services. The center holds the Management group and subscription organization (C): under a tenant root group and Contoso sit Platform (Security, Management, Identity, Connectivity), Workload landing zones (Corp, Online, Local), Decommissioned, and Sandbox, each mapping to subscriptions below. A DevOps section (I) with a Git repository, boards, and pipelines sits to the right. Around the middle are individual subscriptions as boxes. Security and Management subscriptions (D, upper left) contain Log Analytics workspaces, Microsoft Sentinel, and dashboards. The Identity subscription holds virtual networks with domain services and Recovery Services vaults. The Connectivity subscription (E) contains Azure DDoS Protection, Azure DNS, VPN/ExpressRoute gateways, Azure Firewall, and peered hub virtual networks across two regions. Workload landing zone A2 and P1 subscriptions (F) hold application virtual networks, resource groups, and workload resources (G) and a Sandbox subscription (H) at right. Each subscription repeats a common toolset row: Action Groups, Alerts, Cost Management, Role assignment, Policy assignment, Network Watcher, Defender for Cloud, and Azure Update Manager.
+
+*Azure landing zone reference architecture showing a hub & spoke networking topology. Download a [Visio file](https://arch-center.azureedge.net/azure-landing-zone-reference-architecture.vsdx) or [PDF file](https://arch-center.azureedge.net/azure-landing-zone-reference-architecture.pdf) of this architecture.*
+
+**Virtual WAN**
+
+*[Image: Diagram that shows an Azure landing zone using the Virtual WAN networking topology.]* At the top, an Enterprise Agreement/Microsoft Customer Agreement (A) shows a billing hierarchy leading to a subscription, alongside Identity and access management (B) and Microsoft Entra ID, which connects to on-premises Active Directory Domain Services. The center holds the Management group and subscription organization (C): under a tenant root group and Contoso sit Platform (Security, Management, Identity, Connectivity), workload landing zones (Corp, Online, Local), Decommissioned, and Sandbox, each mapping to subscriptions below. A DevOps section (I) with a Git repository, boards, and pipelines sits to the right. Around the middle are individual subscriptions as boxes. Security and Management subscriptions (D, upper left) contain Log Analytics workspaces, Microsoft Sentinel, and dashboards. The Identity subscription holds virtual networks with domain services and Recovery Services vaults. The Connectivity subscription (E) contains Azure DDoS Protection, Azure DNS, Azure Firewall, and two Azure Virtual WAN hubs (Region 1 and Region N) with VPN/ExpressRoute gateways. VWAN Hub Connection lines link these hubs to the workload landing zone virtual networks. Workload landing zone A2 and P1 subscriptions (F) hold application virtual networks, resource groups, and workload resources (G) and a Sandbox subscription (H) at right. Each subscription repeats a common toolset row: Action Groups, Alerts, Cost Management, Role assignment, Policy assignment, Network Watcher, Defender for Cloud, and Azure Update Manager.
+
+*Azure landing zone reference architecture showing an Azure Virtual WAN networking topology. Download a [Visio file](https://arch-center.azureedge.net/azure-landing-zone-reference-architecture.vsdx) or [PDF file](https://arch-center.azureedge.net/azure-landing-zone-reference-architecture.pdf) of this architecture.*
+
+**Management group hierarchy**
+
+*[Image: Diagram that shows an Azure landing zone management group hierarchy.]* This diagram is organized as a tree across two horizontal bands: Management groups on top and Subscriptions on the bottom. At the top of the Management groups band, a Tenant root group connects down to Contoso, which branches into four management groups: Platform, (Application) landing zones, Decommissioned, and Sandbox. Platform further branches into Security, Management, Identity, and Connectivity, while workload landing zones branches into Corp, Online, and Local. In the Subscriptions band below, each management group links to its subscriptions. Security, Management, Identity, and Connectivity management groups each map to a matching subscription of the same name. Corp connects to the workload landing zone A1, Workload landing zone P1, and workload landing zone A2 subscriptions. Local connects to workload landing zone C1 subscription (Azure Local Clusters) and workload landing zone A1 subscription (Applications). Decommissioned maps to a Decommissioned subscription, and Sandbox maps to Sandbox subscription 1 and Sandbox subscription 2. The Online management group has no subscription shown beneath it.
+
+*Baseline Azure landing zone management group hierarchy. Download a [Visio file](https://arch-center.azureedge.net/azure-landing-zone-reference-architecture.vsdx) of this architecture.*
+
+**Platform vs. workload landing zones**
+
+*[Image: Diagram that shows an Azure landing zone management group hierarchy.]* Diagram titled "Azure landing zone (ALZ) – Terminology." A legend at the top right defines two color overlays: a purple shade for platform landing zone and a green shade for workload landing zones. The purple overlay wraps the left portion of the diagram, grouping the Security subscription, Management subscription (D), Identity subscription, and Connectivity subscription (E), the last containing Azure DDoS Protection, Azure DNS, VPN/ExpressRoute gateways, Azure Firewall, and peered hub virtual networks. The green overlay wraps the lower-right portion, grouping the workload landing zone A2 subscription (F), workload landing zone P1 subscription, and Sandbox subscription (H), each holding application virtual networks and workload resources. The central and upper structures remain unshaded, above is the the Enterprise Agreement/Microsoft Customer Agreement billing hierarchy (A), Identity and access management (B), Microsoft Entra ID with on-premises Active Directory Domain Services, and Git repository, boards, and pipelines.
+
+*Platform landing zone vs. workload landing zones in the Azure landing zone reference architecture. Download a [Visio file](https://arch-center.azureedge.net/azure-landing-zone-reference-architecture.vsdx) or [PDF file](https://arch-center.azureedge.net/azure-landing-zone-reference-architecture.pdf) of this architecture.*
+
+## Platform landing zone
+
+The platform landing zone establishes your organization's Azure foundation. It defines how you organize your Azure resources, enforce governance, and provide shared capabilities centrally. Most organizations should have only one platform landing zone per Microsoft Entra tenant.
+
+A platform landing zone consists of a management group hierarchy and centralized resources (as needed). An important function of the platform is to have a way to distribute workload landing zones to workload teams.
+
+- **Management group hierarchy:** The management group hierarchy provides the governance structure for the Azure environment. It organizes all of your Azure subscriptions and applies governance standards to those subscriptions. The hierarchy separates platform resources and workload resources. A well-designed hierarchy allows you to apply governance standards consistently without creating unnecessary administrative complexity.
+
+- **Centralized resources:** Many organizations provide certain capabilities centrally so every workload can use the same approved services and standards. Common examples include connectivity and networking, security monitoring, Active Directory identity services, and management services. What you centralize depends on your requirements. Only centralize capabilities that provide clear governance, operational, or economic benefits across multiple workloads.
+
+- **Workload landing zone distribution:** You need a repeatable process for requesting, creating, and distributing workload landing zones to workload teams. A standardized approach ensures every new workload landing zone follows your organization's governance and security baselines. You can do this process manually or automate it. As the number of workload landing zone requests grows, automation becomes increasingly important. See [Subscription vending](https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/subscription-vending).
+
+**Implementation options:** Microsoft provides several platform landing zone accelerators that implement recommended architecture patterns and organizational guardrails. See [Platform landing zone implementation options](https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/implementation-options). You can also develop your own implementation or work with Microsoft or Microsoft partners to build a customized platform landing zone.
+
+## Workload landing zone
+
+Each workload has a single workload landing zone. A workload landing zone contains all the environments required to support that workload, such as development, test, and production. Each environment consists of one or more Azure subscriptions based on workload requirements, team ownership boundaries, or Azure subscription limits. The workload landing zone includes all Azure resources that the workload team owns and operates across every environment.
+
+Based on the requirements of the workload, the platform team places each workload landing zone subscription in either the Online, Internal ("Corp"), or Local management group under the "Workload landing zones" management group. Each subscription and its Azure resources inherit the governance and security policies from the Azure Policies applied to the management group hierarchy. This model provides consistent guardrails and allows flexibility to meet workload-specific requirements.
+
+**Implementation options:** Microsoft provides several accelerators to deploy different types of workload landing zones. You can also implement your own approach or engage Microsoft or Microsoft partners for assistance. See the [Azure Architecture Center](https://learn.microsoft.com/azure/architecture/landing-zones/landing-zone-deploy#application) for a list of workload landing zone accelerators.
+
+## Technology adoption in an Azure landing zone
+
+An Azure landing zone supports new and emerging technologies without requiring changes to the overall architecture. You deploy workload resources into workload landing zones regardless of workload type, such as AI. As new requirements emerge, you update the governance and security policies in the platform landing zone. Those policies are then applied consistently across workload landing zones, which helps you adopt new technologies faster and maintain consistency across all workloads of that type.
+
+The Cloud Adoption Framework provides guidance for common adoption scenarios to help you prepare your people, processes, and platform for successful adoption. See [Scenarios](https://learn.microsoft.com/azure/cloud-adoption-framework/overview#cloud-adoption-framework-scenarios).
+
+## Next steps
+
+> [Design principles](https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-principles)

@@ -24,6 +24,7 @@ An AI assistant that answers questions from internal documentation **with source
 |---|---|
 | API | .NET 10, ASP.NET Core Web API, SSE streaming |
 | LLM abstraction | `Microsoft.Extensions.AI` (`IChatClient`, `IEmbeddingGenerator`) |
+| Corpus | Microsoft Cloud Adoption Framework docs, 190 articles at a pinned commit ([ADR-0006](docs/adr/0006-seed-corpus-cloud-adoption-framework.md)) |
 | Models | Azure OpenAI: `gpt-5.4-mini` chat, `text-embedding-3-large` @ 1024 dims ([ADR-0005](docs/adr/0005-chat-and-embedding-models.md)) |
 | Retrieval | Azure AI Search: hybrid (BM25 + vector) + semantic ranker ([ADR-0001](docs/adr/0001-azure-ai-search-as-retrieval-store.md)) |
 | Ingestion | Azure Blob Storage → Azure Functions → Service Bus |
@@ -92,6 +93,8 @@ The AppHost prints the dashboard URL (with a login token). There you can see eve
 | `src/DocsRag.Evals` | Eval runner (console) |
 | `src/DocsRag.ServiceDefaults` | Shared OpenTelemetry, health checks, resilience |
 | `src/DocsRag.AppHost` | Aspire orchestration for local development |
+| `scripts/fetch-corpus.cs` | Builds the seed corpus from a pinned commit (`dotnet run scripts/fetch-corpus.cs`) |
+| `corpus/` | Documents to index: Microsoft Cloud Adoption Framework, CC BY 4.0 ([attribution](corpus/README.md)) |
 | `tests/` | Unit tests (including architecture rules), integration tests and AppHost model tests (xUnit v3) |
 
 Build conventions: package versions in [`Directory.Packages.props`](Directory.Packages.props) (Central Package Management), shared build settings in [`Directory.Build.props`](Directory.Build.props) (nullable, warnings as errors, analyzers), and code style in [`.editorconfig`](.editorconfig).
@@ -104,4 +107,4 @@ Build conventions: package versions in [`Directory.Packages.props`](Directory.Pa
 
 ## License
 
-MIT
+Code: MIT. The documents in `corpus/caf/` are © Microsoft Corporation, from the [Cloud Adoption Framework](https://github.com/MicrosoftDocs/cloud-adoption-framework) docs, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and modified as described in [corpus/README.md](corpus/README.md).

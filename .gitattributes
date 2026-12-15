@@ -12,3 +12,6 @@
 *.jpg binary
 *.pdf binary
 *.docx binary
+
+# Third-party documentation (CC BY 4.0): excluded from GitHub language statistics and collapsed in diffs.
+corpus/** linguist-vendored linguist-generated

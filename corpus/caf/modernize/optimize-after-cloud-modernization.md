@@ -1,0 +1,69 @@
+---
+title: "Optimize workloads after cloud modernization"
+description: "Learn how to optimize Azure workloads after cloud modernization by validating configurations, establishing monitoring and cost controls, measuring outcomes, and implementing continuous improvement practices for long-term success."
+source_url: https://learn.microsoft.com/azure/cloud-adoption-framework/modernize/optimize-after-cloud-modernization
+source_commit: 2348ff3b394675f7b608efeb53f1eb741f2b9698
+license: CC-BY-4.0
+---
+
+# Optimize workloads after cloud modernization
+
+After you complete a modernization phase or the entire project, it's time to ensure you're getting the full benefits and to embed a culture of continuous improvement. The modernized system might have new capabilities (like autoscaling or new performance-tuning toggles)—use them. Also, verify that everything is configured correctly for production conditions, and then start looking at what more can be optimized. This stage closes the feedback loop: measure outcomes, optimize further, and make sure the organization capitalizes on the modernization.
+
+## Optimize configurations for the cloud
+
+Modernizing an app isn't a one-time event. You can often further optimize once it's running in Azure:
+
+1. **Apply Azure Advisor recommendations systematically.** [Azure Advisor](https://learn.microsoft.com/azure/advisor/advisor-overview) analyzes workload monitoring data and provides actionable recommendations across cost, performance, reliability, and security. Review the recommendations weekly and implement critical changes first. Access Azure Advisor from the Azure portal and filter recommendations by workload or resource group.
+
+2. **Adjust service-specific settings.** Each Azure service has its own configuration settings and best practices. Use the Azure Well-Architected Framework's [Azure service guides](https://learn.microsoft.com/azure/well-architected/service-guides/?product=popular) to align configurations with best practices.
+
+3. **Address security configuration gaps immediately.** Now that the system is in a steady state, run Azure security assessment tools. Use [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/review-security-recommendations) to see if there are any high or medium security recommendations for your resources. Resolve critical and high-severity findings within 48 hours to maintain security posture. Configure continuous assessment to detect new issues as workloads evolve.
+
+## Validate operational readiness
+
+Make sure the operational aspects (monitoring, cost management, and backup) are fully in place:
+
+- **Verify monitoring coverage and accuracy.** Verify that Azure Monitor is collecting all the logs, metrics, and traces you need. For example, if you introduced new components, ensure you set up logging for those components. Ensure alert rules are triggering appropriately. You might do some chaos testing, like removing a service in a test environment, to see if alerts trigger. Update dashboards to reflect the new architecture. Add the new components, and remove old ones. The operations team should have a full view of the system's health at all times.
+
+- **Establish cost monitoring and controls.** Use [Microsoft Cost Management](https://learn.microsoft.com/azure/cost-management-billing/costs/overview-cost-management) to track spending patterns and identify cost optimization opportunities. Set up budget alerts and spending limits to prevent unexpected cost increases. Review the resource utilization weekly and rightsize underutilized components.
+
+- **Test backup and recovery procedures.** Ensure your backup solutions are working. If using [Azure Backup](https://learn.microsoft.com/azure/backup/backup-overview) or database point-in-time restore, do a test restore of a backup to confirm you can recover data successfully. Document the recovery time objective (RTO) and recovery point objective (RPO) that you achieved. If it doesn't meet the business need, adjust the backup frequency or method. Make sure all critical data is being backed up (new databases, new storage accounts are included in a backup policy). This check is vital for disaster recovery readiness, which is part of being well-architected.
+
+## Collect user feedback and measure outcomes
+
+One way to gauge success and find further improvement opportunities is through direct feedback and concrete metrics.
+
+- **Gather structured user feedback regularly.** After some time running the modernized system, solicit feedback from end users or internal users. Use surveys or feedback forms. Check the support ticket queue. For internal teams, have retrospective meetings. This qualitative data can reveal issues that monitoring might not detect.
+
+- **Track and resolve feedback systematically.** Document all feedback in Azure DevOps or GitHub Issues and categorize by severity and business value. Assign ownership for each issue and establish resolution timelines based on priority. Communicate progress and outcomes to stakeholders monthly.
+
+- **Measure the actual outcomes versus goals.** Remember those success metrics and return-on-investment projections? Now is the time to see if you achieved them. Compile these results and communicate them to stakeholders. It's important to complete the review cycle and show the value realized (or identify shortfalls to address). For example, "We achieved a 25% improvement in page load times, leading to a five-percent increase in user engagement, and we're on track to save $250k annually in costs."
+
+## Establish continuous modernization practices
+
+Modernization isn't a one-time project; it can be an ongoing part of IT strategy. To avoid accumulating new technical debt, build continuous improvement cycles.
+
+- **Schedule regular workload reviews.** Every few months, do a [Well-Architected review](https://learn.microsoft.com/assessments/azure-architecture-review/) or health check for the modernized workloads. Cloud services evolve quickly. Perhaps a new feature could further optimize your system, or usage patterns changed and require tweaks. Document any new gaps or recommendations from these periodic reviews and plan to implement them.
+
+- **Automate optimization wherever possible.** Use Azure Policy to enforce best practices, like requiring tagging or blocking insecure configurations, so that drift doesn't occur over time. Implement autoscaling rules so performance tuning happens automatically in response to demand changes. Set up cost anomaly alerts through Cost Management. By automating, you ensure the system stays optimized without constant human oversight.
+
+- **Share outcomes and best practices.** Document all successful optimization patterns and share them across teams. Create playbooks for common optimization scenarios and maintain a knowledge base of lessons learned. Contribute optimization insights to organizational cloud adoption practices.
+
+## Azure tools and resources
+
+| Category | Tool | Description |
+|----------|------|-------------|
+| Optimization | [Azure Advisor](https://learn.microsoft.com/azure/advisor/advisor-overview) | Provides personalized recommendations for cost, performance, reliability, and security optimization |
+| Monitoring | [Azure Monitor](https://learn.microsoft.com/azure/azure-monitor/fundamentals/overview) | Comprehensive monitoring solution for collecting and analyzing workload data |
+| Cost management | [Microsoft Cost Management](https://learn.microsoft.com/azure/cost-management-billing/cost-management-billing-overview) | Tools for tracking, analyzing, and optimizing Azure spending |
+| Security | [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction) | Security posture management and threat protection for Azure workloads |
+| Backup | [Azure Backup](https://learn.microsoft.com/azure/backup/backup-overview) | Centralized backup solution for Azure and hybrid workloads |
+
+## Next steps
+
+> [Govern Azure](https://learn.microsoft.com/azure/cloud-adoption-framework/govern/)
+
+> [Secure Azure](https://learn.microsoft.com/azure/cloud-adoption-framework/secure/overview)
+
+> [Manage Azure](https://learn.microsoft.com/azure/cloud-adoption-framework/manage/ready-cloud-operations)
