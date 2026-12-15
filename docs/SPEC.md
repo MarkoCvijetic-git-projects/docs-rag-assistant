@@ -207,7 +207,7 @@ The dependency rule follows Clean Architecture: `Domain ← Application ← Infr
 
 | Resource | Purpose | Tier (dev) | Notes |
 |---|---|---|---|
-| Azure OpenAI / AI Foundry | Chat and embedding deployments | Standard / Global Standard | Models per ADR-0005; `disableLocalAuth: true` |
+| Azure OpenAI / AI Foundry | Chat (`gpt-5.4-mini`) and embedding (`text-embedding-3-large`, 1024 dims) deployments | Global Standard | Per ADR-0005; `disableLocalAuth: true` |
 | Azure AI Search | Hybrid index, semantic ranker, security filters | Free → Basic | Per ADR-0001; RBAC only, API keys disabled |
 | Storage account | Original documents (Blob) | Standard LRS | Shared keys disabled |
 | Service Bus | `ingestion` queue + dead-letter queue | Standard | Local: Service Bus emulator |
@@ -294,7 +294,7 @@ The **search index** schema below is fixed by ADR-0001 and ADR-0002. The **metad
 | `title` | string | searchable | Document title |
 | `headingPath` | string | searchable | e.g. `Employee Handbook > Leave > Annual leave` |
 | `content` | string | searchable (language analyzer) | Chunk text |
-| `contentVector` | Collection(Single) | searchable (HNSW, cosine) | Embedding of `headingPath + content` |
+| `contentVector` | Collection(Single) | searchable (HNSW, cosine, 1024 dims) | Embedding of `headingPath + content` |
 | `sourceType` | string | filterable, facetable | `pdf`, `markdown` or `docx` |
 | `page` | int32 | retrievable | PDF page, for citations |
 | `ordinal` | int32 | retrievable, sortable | Position in the document |
@@ -401,13 +401,14 @@ Each parser produces a common intermediate model: `ParsedDocument { Title, Secti
 | `fixed` (baseline) | 512 tokens, 64 overlap, ignores structure | M1 |
 | `structure` | Splits on headings; sections > max tokens are split on paragraphs, then sentences; small adjacent sections are merged; heading path is prefixed to embedded text | M4 |
 
-Tokens are counted with `Microsoft.ML.Tokenizers` using the embedding model's encoding.
+Tokens are counted with `Microsoft.ML.Tokenizers` using the embedding model's encoding (`cl100k_base`).
 
 ### 9.3 Embeddings
 
 - Embedded text: `"{title} > {headingPath}\n\n{content}"`.
 - Batched (for example 16 chunks a call), with retry on 429.
-- The embedding model and dimension are fixed per index version (ADR-0005).
+- Model: `text-embedding-3-large` with `dimensions: 1024`, for both chunks and queries (ADR-0005).
+- The embedding model and dimension are fixed per index version.
 
 ### 9.4 Idempotency and versioning
 
@@ -510,6 +511,5 @@ Recall@5 ≥ 0.85 · Groundedness ≥ 4/5 average · Refusal accuracy ≥ 0.9 ·
 
 | Decision | Tracked in | Blocks |
 |---|---|---|
-| Chat and embedding models | #3 (ADR-0005) | M1 indexing and generation |
 | API hosting: Container Apps vs App Service | #36 | M7 |
 | PDF parsing: PdfPig vs Document Intelligence | #20 | M3 |

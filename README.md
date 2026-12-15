@@ -22,7 +22,7 @@ An AI assistant that answers questions from internal documentation **with source
 |---|---|
 | API | .NET 10, ASP.NET Core Web API, SSE streaming |
 | LLM abstraction | `Microsoft.Extensions.AI` (`IChatClient`, `IEmbeddingGenerator`) |
-| Models | Azure OpenAI / Azure AI Foundry |
+| Models | Azure OpenAI: `gpt-5.4-mini` chat, `text-embedding-3-large` @ 1024 dims ([ADR-0005](docs/adr/0005-chat-and-embedding-models.md)) |
 | Retrieval | Azure AI Search: hybrid (BM25 + vector) + semantic ranker ([ADR-0001](docs/adr/0001-azure-ai-search-as-retrieval-store.md)) |
 | Ingestion | Azure Blob Storage → Azure Functions → Service Bus |
 | Auth | Entra ID, group-based security trimming ([ADR-0002](docs/adr/0002-entra-group-security-trimming.md)) |
