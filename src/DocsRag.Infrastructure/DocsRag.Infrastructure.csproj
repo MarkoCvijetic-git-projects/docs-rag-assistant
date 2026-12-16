@@ -9,6 +9,10 @@
     <!-- Token counting with the embedding model's encoding, so chunk sizes are real model tokens. -->
     <PackageReference Include="Microsoft.ML.Tokenizers" />
     <PackageReference Include="Microsoft.ML.Tokenizers.Data.Cl100kBase" />
+    <!-- Azure AI Search client: creates the index and uploads chunks. -->
+    <PackageReference Include="Azure.Search.Documents" />
+    <!-- Embedding generator for Azure OpenAI behind IEmbeddingGenerator (Microsoft.Extensions.AI). -->
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
   </ItemGroup>
 
   <ItemGroup>

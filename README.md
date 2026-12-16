@@ -81,6 +81,20 @@ CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`: f
 
 The AppHost prints the dashboard URL (with a login token). There you can see every resource with its logs, traces, metrics and health. The first run pulls the emulator images and takes a few minutes.
 
+### Index the corpus
+
+```bash
+# Parse, chunk and count embedding tokens. No Azure calls.
+dotnet run scripts/ingest-local.cs -- corpus/caf --dry-run
+
+# Index into Azure AI Search. Needs the dev resources (infra/README.md) and `az login`.
+export DOCSRAG_OPENAI_ENDPOINT="<openaiEndpoint>"
+export DOCSRAG_SEARCH_ENDPOINT="<searchEndpoint>"
+dotnet run scripts/ingest-local.cs -- corpus/caf
+```
+
+The script creates or updates the `chunks-v1` index from the schema in code, and then runs every file through the same `DocumentIngestor` the ingestion Function will use. Document IDs are derived from file paths and chunk keys are deterministic, so running it again overwrites the same entries instead of adding duplicates.
+
 ### Solution layout
 
 | Project | Role |
@@ -94,6 +108,7 @@ The AppHost prints the dashboard URL (with a login token). There you can see eve
 | `src/DocsRag.ServiceDefaults` | Shared OpenTelemetry, health checks, resilience |
 | `src/DocsRag.AppHost` | Aspire orchestration for local development |
 | `scripts/fetch-corpus.cs` | Builds the seed corpus from a pinned commit (`dotnet run scripts/fetch-corpus.cs`) |
+| `scripts/ingest-local.cs` | Indexes a local folder into Azure AI Search, or counts chunks and tokens with `--dry-run` (see below) |
 | `corpus/` | Documents to index: Microsoft Cloud Adoption Framework, CC BY 4.0 ([attribution](corpus/README.md)) |
 | `tests/` | Unit tests (including architecture rules), integration tests and AppHost model tests (xUnit v3) |
 
