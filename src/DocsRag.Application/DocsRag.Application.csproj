@@ -5,6 +5,11 @@
     (Dependency Inversion: the inner layer owns the abstraction, the outer layer implements it).
   -->
   <ItemGroup>
+    <!-- Vendor-neutral model abstractions (IEmbeddingGenerator, IChatClient): interfaces only, no Azure or OpenAI SDK. -->
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DocsRag.Domain\DocsRag.Domain.csproj" />
   </ItemGroup>
 </Project>

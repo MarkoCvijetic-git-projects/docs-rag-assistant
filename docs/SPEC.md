@@ -303,7 +303,9 @@ The **search index** schema below is fixed by ADR-0001 and ADR-0002. The **metad
 | `sourceUrl` | string | retrievable | Original link (public docs) or the API content link |
 | `corpus` | string | filterable | `msdocs` or `company`, for eval slicing |
 
-A **semantic configuration** uses `title` as title, `content` as content and `headingPath` as keywords.
+A **semantic configuration** uses `title` as title, `content` as content and `headingPath` as keywords. It is added in M4, with the move to the Basic tier, because the semantic ranker is not available on Free.
+
+The schema is defined in code (`ChunkSearchDocument` attributes, built by `ChunkIndexSchema`), and the index is created or updated from it before ingestion. `documentId` is a GUID: a random one for uploads, and one derived from the file path (SHA-256) for the seed corpus, so re-indexing a corpus file produces the same keys. `content` uses the `en.microsoft` analyzer; Serbian documents will need a new index version with a different analyzer.
 
 The index name is versioned (`chunks-v1`, `chunks-v2`, ...). A schema or embedding-model change creates a new index, followed by a full re-index and an alias swap.
 
