@@ -302,6 +302,7 @@ The **search index** schema below is fixed by ADR-0001 and ADR-0002. The **metad
 | `ordinal` | int32 | retrievable, sortable | Position in the document |
 | `sourceUrl` | string | retrievable | Original link (public docs) or the API content link |
 | `corpus` | string | filterable | `msdocs` or `company`, for eval slicing |
+| `tokenCount` | int32 | retrievable | Tokens in `content`, for the prompt's source budget (§10.1) |
 
 A **semantic configuration** uses `title` as title, `content` as content and `headingPath` as keywords. It is added in M4, with the move to the Basic tier, because the semantic ranker is not available on Free.
 
@@ -425,7 +426,7 @@ Tokens are counted with `Microsoft.ML.Tokenizers` using the embedding model's en
 ### 10.1 Retrieval pipeline
 
 1. **Query rewriting** (M4, only when there is conversation history): the LLM turns the follow-up plus the last turns into a standalone query.
-2. **Mandatory filter** built in the retriever, never by callers: `isActive eq true and allowedGroups/any(g: search.in(g, '{userGroups},{everyoneId}', ','))`.
+2. **Mandatory filter** built in the retriever, never by callers: `isActive eq true and allowedGroups/any(g: search.in(g, '{userGroups},{everyoneId}', ','))`. Callers of `IRetriever` pass the user's groups, not a filter. Every group must be a GUID (an Entra object ID), so no value can break out of the OData string (filter injection). The filter is applied **before** the vector search (`vectorFilterMode: preFilter`), so the k nearest neighbours are always chosen from chunks the user may see. A post-filter could return fewer than k results, or none.
 3. **Search** (strategy selected by configuration and compared in evals):
    - `vector`: k-NN on `contentVector` (M1 baseline)
    - `hybrid`: BM25 + vector fused with RRF (M4)

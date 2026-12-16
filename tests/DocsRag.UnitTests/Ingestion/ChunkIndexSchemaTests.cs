@@ -20,7 +20,7 @@ public class ChunkIndexSchemaTests
         Assert.Equal("chunks-v1", Index.Name);
         Assert.Equal(
             ["id", "documentId", "version", "isActive", "allowedGroups", "title", "headingPath", "content",
-             "contentVector", "sourceType", "page", "ordinal", "sourceUrl", "corpus"],
+             "contentVector", "sourceType", "page", "ordinal", "sourceUrl", "corpus", "tokenCount"],
             Index.Fields.Select(f => f.Name));
     }
 
