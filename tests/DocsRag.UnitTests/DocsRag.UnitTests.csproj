@@ -15,5 +15,6 @@
     <ProjectReference Include="..\..\src\DocsRag.Domain\DocsRag.Domain.csproj" />
     <ProjectReference Include="..\..\src\DocsRag.Application\DocsRag.Application.csproj" />
     <ProjectReference Include="..\..\src\DocsRag.Infrastructure\DocsRag.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\DocsRag.Evals\DocsRag.Evals.csproj" />
   </ItemGroup>
 </Project>

@@ -56,6 +56,36 @@ The questions were written by an AI assistant (Claude) that read the corpus sect
 
 An LLM could generate questions from chunks automatically. That was not done here: generated questions tend to reuse the chunk's wording (rule 1), and they would come from the same baseline chunks that the evals are meant to compare.
 
+## Running the retrieval eval
+
+```bash
+# Needs the dev resources with the corpus indexed (README: ingest-local) and `az login`.
+export DOCSRAG_OPENAI_ENDPOINT="<openaiEndpoint>"
+export DOCSRAG_SEARCH_ENDPOINT="<searchEndpoint>"
+dotnet run --project src/DocsRag.Evals -- retrieval
+```
+
+Run it from the repository root. Options: `--dataset <path>` (default `evals/datasets/msdocs-qa-v1.jsonl`), `--out <folder>`, and `--chunker <label>`, which describes how the index was built. The runner can't read that from the index. `DOCSRAG_INDEX` selects the index (default `chunks-v1`).
+
+Each answerable question goes through the same `IRetriever` as the API, asking for the top 10 chunks as a user in the `everyone` group. The run writes `retrieval.json` (every question with its ranked chunks) and `retrieval.md` (summary tables and the list of misses) to `artifacts/evals/<timestamp>-retrieval-<dataset>/`, a git-ignored folder. Results worth keeping are copied to `docs/evals/` (#17). Each run records the git commit (and whether there were uncommitted changes), the dataset's SHA-256, the index, chunker, retriever, embedding model and the embedding tokens used.
+
+### Retrieval metrics
+
+Relevance is binary: a retrieved chunk is relevant if it matches an expected source (ADR-0007). Every metric is computed twice:
+
+- **Document level:** the chunk is from an expected document
+- **Section level:** the chunk's heading path is the expected section or one of its subsections
+
+The gap between the two shows how often retrieval finds the right article but the wrong part of it. With the fixed-size baseline, it also includes chunks that contain the right text but carry the heading of the section they start in.
+
+| Metric | Per question | Reported |
+|---|---|---|
+| Recall@k (k = 1, 3, 5, 10) | 1 if any expected source is in the top k, else 0 | Share of questions |
+| MRR | 1 / rank of the first relevant chunk, 0 if none in the top 10 | Mean |
+| nDCG@10 | Discounted gain of the ranking, divided by the gain of the ideal ranking | Mean |
+
+Recall@k here is the "hit rate" form that SPEC §13.2 describes: did retrieval find the answer at all. Most questions have one expected source, so for them it equals classic recall. For nDCG each expected source earns its gain once, at the first chunk that matches it. A section split into three chunks is one relevant item, not three, so nDCG doesn't change meaning when the chunker changes.
+
 ## Checks
 
 `tests/DocsRag.UnitTests/Evals/EvalDatasetTests.cs` runs with the unit tests and checks that:
