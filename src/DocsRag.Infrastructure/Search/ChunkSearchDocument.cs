@@ -66,6 +66,9 @@ public sealed class ChunkSearchDocument
     [SimpleField(IsFilterable = true)]
     public required string Corpus { get; init; }
 
+    [SimpleField]
+    public required int TokenCount { get; init; }
+
     /// <summary>Maps a chunk from the Application layer to the index shape. The only place the two meet.</summary>
     public static ChunkSearchDocument From(IndexedChunk indexed)
     {
@@ -89,6 +92,7 @@ public sealed class ChunkSearchDocument
             Ordinal = chunk.Ordinal,
             SourceUrl = chunk.SourceUrl,
             Corpus = indexed.Corpus,
+            TokenCount = chunk.TokenCount,
         };
     }
 }
