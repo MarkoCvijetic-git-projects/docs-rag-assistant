@@ -46,6 +46,11 @@ public sealed class AzureSearchChunkIndex : IChunkIndex
         await _indexClient.CreateOrUpdateIndexAsync(ChunkIndexSchema.Build(_indexName), cancellationToken: cancellationToken);
     }
 
+    public async Task DeleteIndexAsync(CancellationToken cancellationToken = default)
+    {
+        await _indexClient.DeleteIndexAsync(_indexName, cancellationToken);
+    }
+
     public async Task UpsertAsync(IReadOnlyList<IndexedChunk> chunks, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(chunks);
