@@ -95,6 +95,17 @@ dotnet run scripts/ingest-local.cs -- corpus/caf
 
 The script creates or updates the `chunks-v1` index from the schema in code, and then runs every file through the same `DocumentIngestor` the ingestion Function will use. Document IDs are derived from file paths and chunk keys are deterministic, so running it again overwrites the same entries instead of adding duplicates.
 
+### End-to-end smoke test
+
+```bash
+# Needs the dev resources (infra/README.md) and `az login`. Without the variables the tests are skipped.
+export DOCSRAG_OPENAI_ENDPOINT="<openaiEndpoint>"
+export DOCSRAG_SEARCH_ENDPOINT="<searchEndpoint>"
+dotnet test --project tests/DocsRag.SmokeTests
+```
+
+The smoke tests (category `Smoke`) create a temporary index named `smoke-<timestamp>-<random>`, ingest three small fictional documents from `tests/DocsRag.SmokeTests/Documents/`, ask real questions through `AskQuestionHandler` with the real chat model, and delete the index at the end. The documents describe a made-up company, so a correct answer can only come from them and not from what the model already knows. They check that an answer cites the right document and that a question the documents do not answer gets the refusal. In CI the variables are not set, so the tests show as skipped.
+
 ### Solution layout
 
 | Project | Role |
@@ -110,7 +121,7 @@ The script creates or updates the `chunks-v1` index from the schema in code, and
 | `scripts/fetch-corpus.cs` | Builds the seed corpus from a pinned commit (`dotnet run scripts/fetch-corpus.cs`) |
 | `scripts/ingest-local.cs` | Indexes a local folder into Azure AI Search, or counts chunks and tokens with `--dry-run` (see below) |
 | `corpus/` | Documents to index: Microsoft Cloud Adoption Framework, CC BY 4.0 ([attribution](corpus/README.md)) |
-| `tests/` | Unit tests (including architecture rules), integration tests and AppHost model tests (xUnit v3) |
+| `tests/` | Unit tests (including architecture rules), integration tests, AppHost model tests and end-to-end smoke tests against Azure (xUnit v3) |
 
 Build conventions: package versions in [`Directory.Packages.props`](Directory.Packages.props) (Central Package Management), shared build settings in [`Directory.Build.props`](Directory.Build.props) (nullable, warnings as errors, analyzers), and code style in [`.editorconfig`](.editorconfig).
 
