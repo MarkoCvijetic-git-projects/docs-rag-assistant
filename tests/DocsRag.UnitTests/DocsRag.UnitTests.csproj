@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Fast tests with no I/O: domain logic, chunking, prompt building, and architecture rules. -->
+  <!-- Fast tests with no network: domain logic, chunking, prompt building, architecture rules, and eval dataset checks against the files in the repo. -->
   <PropertyGroup>
     <!-- xUnit v3 test projects are executables (Microsoft.Testing.Platform runs them directly). -->
     <OutputType>Exe</OutputType>
