@@ -106,6 +106,15 @@ dotnet test --project tests/DocsRag.SmokeTests
 
 The smoke tests (category `Smoke`) create a temporary index named `smoke-<timestamp>-<random>`, ingest three small fictional documents from `tests/DocsRag.SmokeTests/Documents/`, ask real questions through `AskQuestionHandler` with the real chat model, and delete the index at the end. The documents describe a made-up company, so a correct answer can only come from them and not from what the model already knows. They check that an answer cites the right document and that a question the documents do not answer gets the refusal. In CI the variables are not set, so the tests show as skipped.
 
+### Retrieval eval
+
+```bash
+# Same variables and `az login` as above, with the corpus indexed into chunks-v1.
+dotnet run --project src/DocsRag.Evals -- retrieval
+```
+
+Runs the golden questions (`evals/datasets/msdocs-qa-v1.jsonl`) through the retriever and writes Recall@1/3/5/10, MRR and nDCG@10, at document and at section level, to `artifacts/evals/` as JSON and Markdown. See [evals/README.md](evals/README.md).
+
 ### Solution layout
 
 | Project | Role |
@@ -115,7 +124,7 @@ The smoke tests (category `Smoke`) create a temporary index named `smoke-<timest
 | `src/DocsRag.Infrastructure` | Adapters: AI Search, Blob, Service Bus, Cosmos DB, model clients |
 | `src/DocsRag.Api` | ASP.NET Core Web API |
 | `src/DocsRag.Ingestion.Functions` | Azure Functions (isolated worker) for ingestion |
-| `src/DocsRag.Evals` | Eval runner (console) |
+| `src/DocsRag.Evals` | Eval runner (console): retrieval metrics (#15), answer quality next (#16) |
 | `src/DocsRag.ServiceDefaults` | Shared OpenTelemetry, health checks, resilience |
 | `src/DocsRag.AppHost` | Aspire orchestration for local development |
 | `scripts/fetch-corpus.cs` | Builds the seed corpus from a pinned commit (`dotnet run scripts/fetch-corpus.cs`) |
