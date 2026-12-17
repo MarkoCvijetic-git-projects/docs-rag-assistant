@@ -262,6 +262,8 @@ All endpoints require a bearer token issued for the API (`api://docs-rag/.defaul
 | GET | `/api/conversations/{id}` | Messages with citations (owner only) |
 | DELETE | `/api/conversations/{id}` | Deletes the conversation (owner only) |
 
+Until conversations are stored (#33), `/api/chat` takes `{ question }` and returns `{ answer, answered, citations[], usage }` without `conversationId` and `messageId`; `usage` has token counts and gains `estimatedCostUsd` with #39. Until Entra ID authentication (#27), the endpoint is anonymous and retrieval sees only documents shared with everyone.
+
 SSE events:
 
 ```
