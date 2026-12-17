@@ -10,6 +10,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="..\..\prompts\*.md" LogicalName="DocsRag.Prompts.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DocsRag.Domain\DocsRag.Domain.csproj" />
   </ItemGroup>
 </Project>
