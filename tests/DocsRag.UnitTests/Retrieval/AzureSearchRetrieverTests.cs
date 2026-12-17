@@ -11,11 +11,6 @@ using Microsoft.Extensions.AI;
 
 namespace DocsRag.UnitTests.Retrieval;
 
-/// <summary>
-/// Runs the retriever against a fake HTTP endpoint: the real Azure SDK builds the real request, and the test reads
-/// the JSON that would go to Azure AI Search. That checks what matters on the wire (filter, k, pre-filter, selected
-/// fields) without a search service.
-/// </summary>
 public class AzureSearchRetrieverTests
 {
     private const string Hr = "1b4e28ba-2fa1-11d2-883f-0016d3cca427";
@@ -65,7 +60,7 @@ public class AzureSearchRetrieverTests
         Assert.Equal("contentVector", vectorQuery.GetProperty("fields").GetString());
         Assert.Equal(1024, vectorQuery.GetProperty("vector").GetArrayLength());
         Assert.Equal("preFilter", body.GetProperty("vectorFilterMode").GetString());
-        Assert.False(body.TryGetProperty("search", out _)); // pure vector search: no keyword query
+        Assert.False(body.TryGetProperty("search", out _));
     }
 
     [Fact]
@@ -128,7 +123,7 @@ public class AzureSearchRetrieverTests
         await Assert.ThrowsAsync<ArgumentException>(() =>
             CreateRetriever().RetrieveAsync(new RetrievalQuery("question", ["not-a-group"]), TestContext.Current.CancellationToken));
 
-        Assert.Empty(_embeddings.Calls); // no billed embedding call
+        Assert.Empty(_embeddings.Calls);
         Assert.Empty(_http.RequestBodies);
     }
 
@@ -147,7 +142,6 @@ public class AzureSearchRetrieverTests
         Assert.ThrowsAny<ArgumentException>(() => new RetrievalQuery(text, [], topK));
     }
 
-    /// <summary>Stands in for the network: records request bodies and returns a fixed response.</summary>
     private sealed class CapturingHandler(string responseJson) : HttpMessageHandler
     {
         public List<string> RequestBodies { get; } = [];

@@ -26,9 +26,9 @@ public class AccessFilterTests
     }
 
     [Theory]
-    [InlineData("x', ',')) or true or search.in(g, 'x")] // an attempt to close the string and widen the filter
-    [InlineData("hr,finance")]                           // the delimiter would split one value into two
-    [InlineData("HR")]                                    // a group name instead of an object ID
+    [InlineData("x', ',')) or true or search.in(g, 'x")]
+    [InlineData("hr,finance")]
+    [InlineData("HR")]
     [InlineData("")]
     public void Build_ValueThatIsNotAGroupId_IsRejected(string group)
     {

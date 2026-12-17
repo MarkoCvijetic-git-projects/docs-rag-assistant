@@ -66,8 +66,6 @@ public sealed class ChunkSearchDocument
     [SimpleField(IsFilterable = true)]
     public required string Corpus { get; init; }
 
-    // Tokens in content, stored at ingestion so answer generation can fit sources into the prompt's token budget
-    // (SPEC §10.1) without tokenizing every retrieved chunk again.
     [SimpleField]
     public required int TokenCount { get; init; }
 
