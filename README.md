@@ -120,6 +120,7 @@ The smoke tests (category `Smoke`) create a temporary index named `smoke-<timest
 | `src/DocsRag.AppHost` | Aspire orchestration for local development |
 | `scripts/fetch-corpus.cs` | Builds the seed corpus from a pinned commit (`dotnet run scripts/fetch-corpus.cs`) |
 | `scripts/ingest-local.cs` | Indexes a local folder into Azure AI Search, or counts chunks and tokens with `--dry-run` (see below) |
+| `evals/` | Eval datasets (versioned JSONL) and how they were written ([evals/README.md](evals/README.md)) |
 | `corpus/` | Documents to index: Microsoft Cloud Adoption Framework, CC BY 4.0 ([attribution](corpus/README.md)) |
 | `tests/` | Unit tests (including architecture rules), integration tests, AppHost model tests and end-to-end smoke tests against Azure (xUnit v3) |
 

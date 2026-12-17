@@ -479,17 +479,19 @@ Access control is verified by tests and an eval set. Leakage rate must be 0 (NFR
 
 | Set | Size (target) | Content |
 |---|---|---|
-| `msdocs-qa` | 50+ | Questions over the Microsoft docs corpus (Cloud Adoption Framework in `corpus/caf/`, ADR-0006), with expected source chunks or sections and a reference answer |
+| `msdocs-qa` | 50+ | Questions over the Microsoft docs corpus (Cloud Adoption Framework in `corpus/caf/`, ADR-0006), with expected sections and a reference answer |
 | `unanswerable` | 10+ | Plausible questions the corpus does not answer; expected: refusal |
 | `company-access` | 30+ | Fictional company questions, each tagged with the asking user's groups and whether they may get an answer |
 | `multi-turn` | 10+ | Follow-up questions that need conversation context (M4) |
 | `adversarial` | 10+ | Prompt-injection documents and questions (M5) |
 
-Record format:
+Files are named `<set>-v<N>.jsonl`, for example `msdocs-qa-v1.jsonl`. Record format (field details and writing rules in `evals/README.md`):
 
 ```json
-{"id":"msdocs-017","question":"...","expectedSources":["azure-functions/functions-bindings-service-bus.md#retry"],"referenceAnswer":"...","userGroups":["everyone"],"shouldAnswer":true}
+{"id":"msdocs-009","question":"...","expectedSources":["caf/ready/considerations/sandbox-environments.md#Sandbox architecture > Networking"],"referenceAnswer":"...","userGroups":["everyone"],"shouldAnswer":true,"tags":["ready","sandbox"]}
 ```
+
+`expectedSources` names document sections as `<corpus path>#<heading path>` rather than chunks, so one dataset can measure every chunking strategy (ADR-0007).
 
 ### 13.2 Metrics
 
