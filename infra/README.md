@@ -7,7 +7,7 @@ This folder holds the **dev environment for M1** (#7): Azure OpenAI and Azure AI
 |---|---|
 | `main.bicep` | Entry point, subscription scope. Creates `rg-docsrag-<env>` and calls the modules |
 | `main.dev.bicepparam` | Dev parameters: region, Search tier, model capacity. No secrets or IDs |
-| `modules/openai.bicep` | Foundry (`AIServices`) account with the `chat` and `embedding` deployments from [ADR-0005](../docs/adr/0005-chat-and-embedding-models.md), keys disabled |
+| `modules/openai.bicep` | Foundry (`AIServices`) account with the `chat` and `embedding` deployments from [ADR-0005](../docs/adr/0005-chat-and-embedding-models.md) and the eval-only `judge` deployment from [ADR-0008](../docs/adr/0008-llm-judge-model.md), keys disabled |
 | `modules/search.bicep` | AI Search service ([ADR-0001](../docs/adr/0001-azure-ai-search-as-retrieval-store.md)), keys disabled |
 | `bicepconfig.json` | Linter rules; CI fails on any rule set to `error` |
 
@@ -16,7 +16,7 @@ This folder holds the **dev environment for M1** (#7): Azure OpenAI and Azure AI
 | Resource | Name | Dev tier |
 |---|---|---|
 | Resource group | `rg-docsrag-dev` | |
-| Azure OpenAI (Foundry) | `oai-docsrag-dev-<hash>` | S0; deployments `chat` (`gpt-5.4-mini`, 50K TPM) and `embedding` (`text-embedding-3-large`, 100K TPM), Global Standard |
+| Azure OpenAI (Foundry) | `oai-docsrag-dev-<hash>` | S0; deployments `chat` (`gpt-5.4-mini`, 50K TPM), `embedding` (`text-embedding-3-large`, 100K TPM) and `judge` (`gpt-5.5`, 50K TPM, evals only), Global Standard |
 | Azure AI Search | `srch-docsrag-dev-<hash>` | Free (switch to `basic` in M4 for the semantic ranker) |
 
 `<hash>` is 6 characters derived from the subscription and environment, because both names must be globally unique. Running the same deployment again finds the same names and changes nothing (idempotent).
@@ -66,9 +66,9 @@ Role assignments can take a few minutes to apply. Until then, requests return 40
 
 ## Before the first deploy
 
-- **Region and quota.** Check that the region offers both models as Global Standard and that the subscription has quota:
-  `az cognitiveservices model list --location swedencentral --query "[?model.name=='gpt-5.4-mini' || model.name=='text-embedding-3-large'].{model:model.name, version:model.version, skus:model.skus[].name}" -o table`
-  and `az cognitiveservices usage list --location swedencentral -o table`. If quota is lower, lower `chatCapacityK` or `embeddingCapacityK`.
+- **Region and quota.** Check that the region offers all three models as Global Standard and that the subscription has quota:
+  `az cognitiveservices model list --location swedencentral --query "[?model.name=='gpt-5.4-mini' || model.name=='text-embedding-3-large' || model.name=='gpt-5.5'].{model:model.name, version:model.version, skus:model.skus[].name}" -o table`
+  and `az cognitiveservices usage list --location swedencentral -o table`. If quota is lower, lower `chatCapacityK`, `embeddingCapacityK` or `judgeCapacityK`.
 - **One Free Search service per subscription.** If one already exists, use `searchSku=basic` or reuse it.
 
 ## Cost and teardown

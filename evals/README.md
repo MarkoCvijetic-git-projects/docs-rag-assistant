@@ -86,6 +86,44 @@ The gap between the two shows how often retrieval finds the right article but th
 
 Recall@k here is the "hit rate" form that SPEC §13.2 describes: did retrieval find the answer at all. Most questions have one expected source, so for them it equals classic recall. For nDCG each expected source earns its gain once, at the first chunk that matches it. A section split into three chunks is one relevant item, not three, so nDCG doesn't change meaning when the chunker changes.
 
+## Running the answer eval
+
+```bash
+# Also needs the `judge` deployment (ADR-0008, infra/README.md).
+dotnet run --project src/DocsRag.Evals -- answers
+```
+
+Every question of `msdocs-qa-v1` and `unanswerable-v1` goes through the same `AskQuestionHandler` as the API, with its default options (top 5, reasoning effort low). Options: `--dataset <path>` (repeatable), `--out <folder>`, `--no-cache`. `DOCSRAG_CHAT_DEPLOYMENT` and `DOCSRAG_JUDGE_DEPLOYMENT` select the deployments (default `chat` and `judge`). The run writes `answers.json` and `answers.md` to `artifacts/evals/<timestamp>-answers/`.
+
+### Answer metrics
+
+**Refusal accuracy** needs no judge. Each question gets one verdict:
+
+| Verdict | Should answer | Answered |
+|---|---|---|
+| `Answered` | yes | yes |
+| `Refused` | no | no |
+| `FalseRefusal` | yes | no: the documents have the answer, the user doesn't get it |
+| `UnwarrantedAnswer` | no | yes: the answer can only come from the model's training, not the documents |
+
+"Answered" means the outcome is `Answered`: an answer with at least one valid citation. `Refused`, `Uncited` and `NoSources` all reach the user as the refusal sentence. Accuracy is the share of correct verdicts. The false refusal rate is over the answerable questions and the unwarranted answer rate over the unanswerable ones, so each says how often that error happens.
+
+**Judge scores** cover the answerable questions that were answered. The judge is `gpt-5.5` ([ADR-0008](../docs/adr/0008-llm-judge-model.md)):
+
+| Metric | Compares | Scale |
+|---|---|---|
+| Groundedness | The answer with the sources it was written from | 1 to 5 |
+| Relevance | The answer with the question | 1 to 5 |
+| Equivalence | The answer with `referenceAnswer` | 1 to 5 |
+| Completeness | Whether the answer covers everything in `referenceAnswer` | 1 to 5 |
+| Citation accuracy | Each `[n]` with the sentence that cites it: does source n support it? | Share of all checked citations |
+
+The first four are evaluators from `Microsoft.Extensions.AI.Evaluation.Quality`. Citation accuracy is a small custom evaluator (`CitationAccuracyEvaluator`), because the library has none: it splits the answer into sentences and sends every (sentence, cited source) pair to the judge in one call.
+
+### Response caching
+
+Answers and judge responses are cached in `artifacts/evals/aieval/` (git-ignored) for 14 days. A rerun with the same prompt, sources and deployment reuses them, so it costs nothing and gives the same scores. The token counts in the report are only what the run actually paid for. The cache key holds the deployment name, not the model behind it, so run with `--no-cache` after changing a deployment's model.
+
 ## Checks
 
 `tests/DocsRag.UnitTests/Evals/EvalDatasetTests.cs` runs with the unit tests and checks that:
