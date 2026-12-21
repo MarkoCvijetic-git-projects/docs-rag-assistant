@@ -1,6 +1,6 @@
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using DocsRag.Domain.Documents;
+using DocsRag.Evals.Datasets;
 using DocsRag.Infrastructure.Parsing;
 
 namespace DocsRag.UnitTests.Evals;
@@ -75,7 +75,7 @@ public partial class EvalDatasetTests
                     continue;
                 }
 
-                if (source.HeadingPath is not null && !ParseSections(source.Path).Any(s => source.Matches(s.HeadingPath)))
+                if (source.HeadingPath is not null && !ParseSections(source.Path).Any(s => source.MatchesHeading(s.HeadingPath)))
                 {
                     failures.Add($"{record.Id}: no section '{source.HeadingPath}' in {source.Path}");
                 }
@@ -95,7 +95,7 @@ public partial class EvalDatasetTests
             var sourceText = string.Join(" ", record.ExpectedSources
                 .Select(ExpectedSource.Parse)
                 .SelectMany(source => ParseSections(source.Path)
-                    .Where(s => source.HeadingPath is null || source.Matches(s.HeadingPath))
+                    .Where(s => source.HeadingPath is null || source.MatchesHeading(s.HeadingPath))
                     .Select(s => s.Text)));
             var sourceWords = " " + string.Join(" ", Words(sourceText)) + " ";
 
@@ -133,14 +133,11 @@ public partial class EvalDatasetTests
     [InlineData("Other considerations > Sandbox expiration", "Other considerations", false)]
     public void ExpectedSource_MatchesItsSectionAndSubsections(string expected, string chunkHeadingPath, bool matches)
     {
-        Assert.Equal(matches, ExpectedSource.Parse($"caf/a.md#{expected}").Matches(chunkHeadingPath));
+        Assert.Equal(matches, ExpectedSource.Parse($"caf/a.md#{expected}").MatchesHeading(chunkHeadingPath));
     }
 
-    private static List<EvalRecord> Load(string file) =>
-        File.ReadLines(Path.Combine(RepoRoot, "evals", "datasets", file))
-            .Where(line => line.Length > 0)
-            .Select(line => JsonSerializer.Deserialize<EvalRecord>(line, JsonSerializerOptions.Web)!)
-            .ToList();
+    private static IReadOnlyList<EvalRecord> Load(string file) =>
+        EvalDataset.Load(Path.Combine(RepoRoot, "evals", "datasets", file)).Records;
 
     private static IReadOnlyList<DocumentSection> ParseSections(string corpusPath) =>
         MarkdownDocumentParser.Parse(File.ReadAllText(Path.Combine(RepoRoot, "corpus", corpusPath)), Path.GetFileName(corpusPath)).Sections;
@@ -163,27 +160,4 @@ public partial class EvalDatasetTests
 
     [GeneratedRegex(@"[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*")]
     private static partial Regex WordPattern();
-
-    private sealed record EvalRecord(
-        string Id,
-        string Question,
-        IReadOnlyList<string> ExpectedSources,
-        string? ReferenceAnswer,
-        IReadOnlyList<string> UserGroups,
-        bool ShouldAnswer,
-        IReadOnlyList<string> Tags);
-
-    private sealed record ExpectedSource(string Path, string? HeadingPath)
-    {
-        public static ExpectedSource Parse(string value)
-        {
-            var hash = value.IndexOf('#', StringComparison.Ordinal);
-            return hash < 0 ? new(value, null) : new(value[..hash], value[(hash + 1)..]);
-        }
-
-        public bool Matches(string chunkHeadingPath) =>
-            HeadingPath is null
-            || chunkHeadingPath == HeadingPath
-            || chunkHeadingPath.StartsWith(HeadingPath + DocumentSection.HeadingSeparator, StringComparison.Ordinal);
-    }
 }

@@ -1,11 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Console eval runner (M2): runs the golden question set through the real pipeline
-    and writes metrics (recall@k, MRR, groundedness, cost) to docs/evals/.
+    Console eval runner (M2): runs the eval datasets (evals/datasets) through the real pipeline
+    and writes metrics as JSON and Markdown. Retrieval metrics: #15. Answer quality: #16.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\DocsRag.Application\DocsRag.Application.csproj" />
