@@ -7,6 +7,16 @@ namespace DocsRag.UnitTests.Ingestion;
 public class MarkdownDocumentParserTests
 {
     [Fact]
+    public void Parse_DropsLinkReferenceDefinitionsBetweenBlocks()
+    {
+        const string markdown = "# Guide\n\nSee [the docs][docs].\n\n[docs]: https://example.com\n\nMore text.\n\n> Quoted [link][q].\n>\n> [q]: https://example.com/q\n";
+
+        var section = Assert.Single(MarkdownDocumentParser.Parse(markdown, "guide.md").Sections);
+
+        Assert.Equal("See the docs.\n\nMore text.\n\nQuoted link.", section.Text);
+    }
+
+    [Fact]
     public void Parse_FrontMatter_GivesTitleAndSourceUrl()
     {
         const string markdown = """

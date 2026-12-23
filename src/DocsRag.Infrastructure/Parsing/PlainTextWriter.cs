@@ -37,6 +37,7 @@ internal static class PlainTextWriter
             // Metadata and markup with no readable text.
             case YamlFrontMatterBlock:
             case LinkReferenceDefinitionGroup:
+            case LinkReferenceDefinition: // since Markdig 1.8.0 definitions stay where they are written, outside the group
             case ThematicBreakBlock:
             // Raw HTML (comments, <div>, <br>) is dropped: the corpus has none left after cleaning (ADR-0006),
             // and stripping tags reliably from arbitrary HTML is its own problem.
