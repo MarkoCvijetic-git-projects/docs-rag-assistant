@@ -46,7 +46,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Ingestion: parsing and chunking">
-    <PackageVersion Include="Markdig" Version="1.6.0" />
+    <PackageVersion Include="Markdig" Version="1.8.0" />
     <PackageVersion Include="Microsoft.ML.Tokenizers" Version="3.0.0" />
     <!-- Vocabulary of the cl100k_base encoding used by text-embedding-3-large (ADR-0005). A separate package, so apps download only the encodings they use. -->
     <PackageVersion Include="Microsoft.ML.Tokenizers.Data.Cl100kBase" Version="3.0.0" />
