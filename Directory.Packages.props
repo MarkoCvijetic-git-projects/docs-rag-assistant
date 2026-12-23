@@ -24,11 +24,6 @@
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
-  <ItemGroup Label="Security patches for transitive dependencies">
-    <!-- Aspire.Hosting brings 18.1.0, which has GHSA-r5w3-c3gf-w53h. Remove when Aspire references a patched version. -->
-    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
-  </ItemGroup>
-
   <ItemGroup Label="ASP.NET Core">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
