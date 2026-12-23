@@ -15,6 +15,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- In-memory document storage, shared with the unit tests. -->
+    <Compile Include="..\DocsRag.UnitTests\Documents\DocumentFakes.cs" Link="DocumentFakes.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\DocsRag.Api\DocsRag.Api.csproj" />
   </ItemGroup>
 </Project>

@@ -131,7 +131,7 @@ sequenceDiagram
 
     O->>API: POST /api/documents (file, allowedGroups)
     API->>API: validate type, size, groups ⊆ user's groups
-    API->>Blob: store documents/{docId}/v{n}/{fileName}
+    API->>Blob: store documents/{docId}/v{n}-{hash}/{fileName}
     API->>DB: Document v{n}, status = Pending
     API->>SB: IngestDocument {docId, version}
     API-->>O: 202 Accepted {docId, status}
@@ -251,6 +251,15 @@ All endpoints require a bearer token issued for the API (`api://docs-rag/.defaul
 | GET | `/api/documents/{id}/content` | any (if visible) | Short-lived download of the original (proxied or user-delegation SAS) |
 | DELETE | `/api/documents/{id}` | owner or Admin | Deletes the document, its blobs and its chunks |
 | POST | `/api/admin/reindex` | Admin | Re-queues all active documents |
+
+Details of the document endpoints (#18):
+
+- Until Entra ID authentication (#27) they are mapped **in Development only**, with a fixed local caller (`LocalCaller:Groups` in configuration). Elsewhere they return 404.
+- `allowedGroups` is a repeated form field, required for a new document. For a new version it is empty or equal to the current groups: every chunk holds a copy of the groups, so changing them only on the document would leave old chunks visible to the old groups.
+- An upload identical to the latest version returns `200` and stores nothing, unless that version failed: then it is a retry and becomes a new version.
+- The list takes `status` (of the latest version), `limit` (1 to 100, default 50) and `continuationToken`, and returns `{ items, continuationToken }`.
+- A document the caller may not see gives `404`, the same as one that doesn't exist. Changing someone else's visible document gives `403`, and a lost race between two changes gives `409`.
+- `DELETE` removes the files and the metadata. Removing the chunks comes with #21, because `id-api` may only read the index.
 
 ### Chat
 

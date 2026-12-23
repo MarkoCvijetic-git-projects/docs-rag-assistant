@@ -61,6 +61,14 @@
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
   </ItemGroup>
 
+  <ItemGroup Label="Document storage">
+    <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Microsoft.Azure.Cosmos" Version="17.0.2" />
+    <PackageVersion Include="Azure.Storage.Blobs" Version="12.30.2" />
+    <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.65.0" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
   <ItemGroup Label="Evals">
     <!-- LLM-judge evaluators (groundedness, relevance, equivalence, completeness) and the disk cache of judge responses (SPEC §13.3, ADR-0008). Same release train as Microsoft.Extensions.AI. -->
     <PackageVersion Include="Microsoft.Extensions.AI.Evaluation.Quality" Version="11.1.0" />
