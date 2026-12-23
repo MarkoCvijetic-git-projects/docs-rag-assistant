@@ -13,7 +13,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 // ---------- Local emulators (containers) ----------
 
 // Azurite: emulates Blob, Queue and Table storage.
-// Blob container "documents" holds uploaded originals: documents/{docId}/v{n}/{fileName} (SPEC §5.2).
+// Blob container "documents" holds uploaded originals: documents/{docId}/v{n}-{hash}/{fileName} (SPEC §5.2).
 // The same account is also the Functions host storage (leases, keys), see WithHostStorage below.
 var storage = builder.AddAzureStorage("storage")
     .RunAsEmulator(azurite => azurite

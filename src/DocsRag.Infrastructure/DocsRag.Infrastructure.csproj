@@ -13,6 +13,11 @@
     <PackageReference Include="Azure.Search.Documents" />
     <!-- Embedding generator for Azure OpenAI behind IEmbeddingGenerator (Microsoft.Extensions.AI). -->
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
+    <!-- Original files and document metadata (ADR-0004). -->
+    <PackageReference Include="Azure.Storage.Blobs" />
+    <PackageReference Include="Microsoft.Azure.Cosmos" />
+    <!-- The Cosmos DB SDK needs it at run time but leaves the version to the app. Our own items use System.Text.Json. -->
+    <PackageReference Include="Newtonsoft.Json" />
   </ItemGroup>
 
   <ItemGroup>

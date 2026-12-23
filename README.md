@@ -81,6 +81,17 @@ CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`: f
 
 The AppHost prints the dashboard URL (with a login token). There you can see every resource with its logs, traces, metrics and health. The first run pulls the emulator images and takes a few minutes.
 
+### Upload a document
+
+```bash
+# Against the API started by the AppHost. Development only until authentication (#27).
+curl -F "file=@handbook.md" -F "allowedGroups=everyone" <api-url>/api/documents
+curl -F "file=@handbook.md" -F "documentId=<id>" <api-url>/api/documents   # a new version
+curl <api-url>/api/documents
+```
+
+The original goes to Blob Storage and the metadata to Cosmos DB, with status `Pending`. Processing starts with #19.
+
 ### Index the corpus
 
 ```bash
