@@ -44,6 +44,9 @@ public sealed record RetrievalReport(
 
     public string ToJson() => JsonSerializer.Serialize(this, JsonOptions);
 
+    public static RetrievalReport FromJson(string json) =>
+        JsonSerializer.Deserialize<RetrievalReport>(json, JsonOptions) ?? throw new JsonException("The report is empty.");
+
     public string ToMarkdown()
     {
         var md = new StringBuilder();
