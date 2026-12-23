@@ -67,7 +67,7 @@ dotnet run --project src/DocsRag.Evals -- retrieval
 
 Run it from the repository root. Options: `--dataset <path>` (default `evals/datasets/msdocs-qa-v1.jsonl`), `--out <folder>`, and `--chunker <label>`, which describes how the index was built. The runner can't read that from the index. `DOCSRAG_INDEX` selects the index (default `chunks-v1`).
 
-Each answerable question goes through the same `IRetriever` as the API, asking for the top 10 chunks as a user in the `everyone` group. The run writes `retrieval.json` (every question with its ranked chunks) and `retrieval.md` (summary tables and the list of misses) to `artifacts/evals/<timestamp>-retrieval-<dataset>/`, a git-ignored folder. Results worth keeping are copied to `docs/evals/` (#17). Each run records the git commit (and whether there were uncommitted changes), the dataset's SHA-256, the index, chunker, retriever, embedding model and the embedding tokens used.
+Each answerable question goes through the same `IRetriever` as the API, asking for the top 10 chunks as a user in the `everyone` group. The run writes `retrieval.json` (every question with its ranked chunks) and `retrieval.md` (summary tables and the list of misses) to `artifacts/evals/<timestamp>-retrieval-<dataset>/`, a git-ignored folder. Results worth keeping are added to [`docs/evals/`](../docs/evals/README.md) with the `record` command. Each run records the git commit (and whether there were uncommitted changes), the dataset's SHA-256, the index, chunker, retriever, embedding model and the embedding tokens used.
 
 ### Retrieval metrics
 

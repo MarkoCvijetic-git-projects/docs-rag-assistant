@@ -124,12 +124,13 @@ Runs the golden questions (`evals/datasets/msdocs-qa-v1.jsonl`) through the retr
 | `src/DocsRag.Infrastructure` | Adapters: AI Search, Blob, Service Bus, Cosmos DB, model clients |
 | `src/DocsRag.Api` | ASP.NET Core Web API |
 | `src/DocsRag.Ingestion.Functions` | Azure Functions (isolated worker) for ingestion |
-| `src/DocsRag.Evals` | Eval runner (console): retrieval metrics (#15), answer quality next (#16) |
+| `src/DocsRag.Evals` | Eval runner (console): retrieval metrics (#15), answer quality (#16), results table (#17) |
 | `src/DocsRag.ServiceDefaults` | Shared OpenTelemetry, health checks, resilience |
 | `src/DocsRag.AppHost` | Aspire orchestration for local development |
 | `scripts/fetch-corpus.cs` | Builds the seed corpus from a pinned commit (`dotnet run scripts/fetch-corpus.cs`) |
 | `scripts/ingest-local.cs` | Indexes a local folder into Azure AI Search, or counts chunks and tokens with `--dry-run` (see below) |
 | `evals/` | Eval datasets (versioned JSONL) and how they were written ([evals/README.md](evals/README.md)) |
+| `docs/evals/` | Eval results, one row per experiment ([docs/evals/README.md](docs/evals/README.md)) |
 | `corpus/` | Documents to index: Microsoft Cloud Adoption Framework, CC BY 4.0 ([attribution](corpus/README.md)) |
 | `tests/` | Unit tests (including architecture rules), integration tests, AppHost model tests and end-to-end smoke tests against Azure (xUnit v3) |
 
