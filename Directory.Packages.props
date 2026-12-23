@@ -42,6 +42,7 @@
   <ItemGroup Label="Azure Functions (isolated worker)">
     <PackageVersion Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
     <PackageVersion Include="Microsoft.Azure.Functions.Worker.Sdk" Version="2.1.0" />
+    <PackageVersion Include="Microsoft.Azure.Functions.Worker.Extensions.ServiceBus" Version="5.24.0" />
     <PackageVersion Include="Microsoft.Azure.Functions.Worker.OpenTelemetry" Version="1.2.0" />
   </ItemGroup>
 
@@ -61,9 +62,11 @@
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
   </ItemGroup>
 
-  <ItemGroup Label="Document storage">
+  <ItemGroup Label="Document storage and ingestion queue">
     <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="17.0.2" />
     <PackageVersion Include="Aspire.Microsoft.Azure.Cosmos" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Azure.Messaging.ServiceBus" Version="17.0.2" />
+    <PackageVersion Include="Azure.Messaging.ServiceBus" Version="7.21.0" />
     <PackageVersion Include="Azure.Storage.Blobs" Version="12.30.2" />
     <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.65.0" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />

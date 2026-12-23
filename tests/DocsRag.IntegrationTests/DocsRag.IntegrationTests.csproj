@@ -21,5 +21,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DocsRag.Api\DocsRag.Api.csproj" />
+    <ProjectReference Include="..\..\src\DocsRag.Ingestion.Functions\DocsRag.Ingestion.Functions.csproj" Aliases="functions" /> <!-- Both apps have a class named Program. -->
   </ItemGroup>
 </Project>
