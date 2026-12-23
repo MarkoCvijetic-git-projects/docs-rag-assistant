@@ -1,4 +1,5 @@
 using DocsRag.Application.Documents;
+using DocsRag.Application.Ingestion;
 using DocsRag.Domain.Documents;
 
 namespace DocsRag.UnitTests.Documents;
@@ -60,6 +61,24 @@ internal sealed class InMemoryDocumentRepository : IDocumentRepository
     }
 }
 
+internal sealed class InMemoryIngestionQueue : IIngestionQueue
+{
+    public List<IngestDocumentMessage> Messages { get; } = [];
+
+    public bool Fails { get; set; }
+
+    public Task EnqueueAsync(IngestDocumentMessage message, CancellationToken cancellationToken = default)
+    {
+        if (Fails)
+        {
+            throw new InvalidOperationException("Simulated queue failure.");
+        }
+
+        Messages.Add(message);
+        return Task.CompletedTask;
+    }
+}
+
 internal sealed class InMemoryFileStore : IDocumentFileStore
 {
     public Dictionary<string, byte[]> Files { get; } = [];
@@ -70,6 +89,9 @@ internal sealed class InMemoryFileStore : IDocumentFileStore
         await content.CopyToAsync(copy, cancellationToken);
         Files[path] = copy.ToArray();
     }
+
+    public Task<Stream> OpenReadAsync(string path, CancellationToken cancellationToken = default) =>
+        Task.FromResult<Stream>(new MemoryStream(Files[path]));
 
     public Task DeleteAllAsync(string documentId, CancellationToken cancellationToken = default)
     {

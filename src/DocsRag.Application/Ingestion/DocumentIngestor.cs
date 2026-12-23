@@ -10,13 +10,15 @@ namespace DocsRag.Application.Ingestion;
 /// <param name="SourceType">File format, which selects the parser.</param>
 /// <param name="AllowedGroups">Entra group object IDs, or <see cref="AccessGroups.Everyone"/>.</param>
 /// <param name="Corpus"><c>msdocs</c> or <c>company</c>.</param>
+/// <param name="IsActive">Whether retrieval may return the chunks (SPEC §9.4).</param>
 public sealed record IngestDocumentCommand(
     string DocumentId,
     int Version,
     string FileName,
     SourceType SourceType,
     IReadOnlyList<string> AllowedGroups,
-    string Corpus);
+    string Corpus,
+    bool IsActive = true);
 
 /// <summary>Outcome of ingesting one document, stored on the document version (SPEC §8.2).</summary>
 /// <param name="ChunkCount">Chunks written to the index.</param>
@@ -133,7 +135,7 @@ public sealed class DocumentIngestor
             indexed.AddRange(batch.Select((chunk, i) => new IndexedChunk(
                 chunk,
                 command.Version,
-                IsActive: true, // M1: one version per document. The inactive-then-switch flow of SPEC §9.4 comes with versioning (M3).
+                command.IsActive,
                 command.AllowedGroups,
                 command.Corpus,
                 embeddings[i].Vector)));

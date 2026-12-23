@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using DocsRag.Application.Ingestion;
 using DocsRag.Domain.Documents;
 
 namespace DocsRag.Application.Documents;
@@ -31,8 +32,9 @@ public enum UploadOutcome
 /// <summary>Outcome of an upload. Field and error say what is wrong when it is <see cref="UploadOutcome.Invalid"/>.</summary>
 public sealed record UploadResult(UploadOutcome Outcome, Document? Document = null, string? Field = null, string? Error = null);
 
-/// <summary>Upload use case (SPEC §5.2): check the file and groups, store the original, then the metadata as <c>Pending</c>.</summary>
-public sealed class UploadDocumentHandler(IDocumentRepository repository, IDocumentFileStore files, TimeProvider time)
+/// <summary>Upload use case (SPEC §5.2): check the file and groups, store the original, then the metadata as <c>Pending</c>, and queue it.</summary>
+public sealed class UploadDocumentHandler(
+    IDocumentRepository repository, IDocumentFileStore files, IIngestionQueue queue, TimeProvider time)
 {
     public async Task<UploadResult> HandleAsync(UploadDocument upload, Caller caller, CancellationToken cancellationToken = default)
     {
@@ -73,6 +75,13 @@ public sealed class UploadDocumentHandler(IDocumentRepository repository, IDocum
         // Uploading a failed file again is a retry, so only a version that didn't fail makes the upload a no-op.
         if (stored?.Document.Latest is { } latest && latest.ContentHash == hash && latest.Status != DocumentStatus.Failed)
         {
+            // Still pending can also mean that the message was never sent, because the API stopped right after saving.
+            // Queueing it again repairs that, and a second message for the same version does no harm.
+            if (latest.Status == DocumentStatus.Pending)
+            {
+                await queue.EnqueueAsync(new IngestDocumentMessage(stored.Document.Id, latest.Version), cancellationToken);
+            }
+
             return new UploadResult(UploadOutcome.Unchanged, stored.Document);
         }
 
@@ -105,7 +114,39 @@ public sealed class UploadDocumentHandler(IDocumentRepository repository, IDocum
             return new UploadResult(UploadOutcome.Conflict);
         }
 
+        try
+        {
+            await queue.EnqueueAsync(new IngestDocumentMessage(documentId, number), cancellationToken);
+        }
+        catch
+        {
+            // Nobody will process this version, so it must not wait as Pending. The error still reaches the caller and the
+            // logs. Not cancellable: a client that disconnects is one way to get here.
+            await MarkNotQueuedAsync(documentId, number);
+            throw;
+        }
+
         return new UploadResult(UploadOutcome.Accepted, document);
+    }
+
+    private async Task MarkNotQueuedAsync(string documentId, int number)
+    {
+        if (await repository.GetAsync(documentId, CancellationToken.None) is not { } stored
+            || stored.Document.Latest is not { Status: DocumentStatus.Pending } latest || latest.Version != number)
+        {
+            return;
+        }
+
+        var failed = latest with { Status = DocumentStatus.Failed, Error = "The document couldn't be queued. Upload it again." };
+        try
+        {
+            await repository.SaveAsync(
+                stored.Document with { Versions = [.. stored.Document.Versions.SkipLast(1), failed] }, stored.ETag, CancellationToken.None);
+        }
+        catch (DocumentConflictException)
+        {
+            // Another request changed the document; its state is newer than this one.
+        }
     }
 
     private static string? GroupError(List<string> groups, Document? existing, Caller caller)
