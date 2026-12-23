@@ -11,12 +11,12 @@
   </PropertyGroup>
 
   <ItemGroup Label="Aspire">
-    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Azure.CosmosDB" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Azure.Functions" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Azure.ServiceBus" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Azure.CosmosDB" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Azure.Functions" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Azure.ServiceBus" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="17.0.2" />
   </ItemGroup>
 
   <ItemGroup Label="ASP.NET Core">
@@ -69,7 +69,7 @@
 
   <ItemGroup Label="Tests">
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
-    <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.2" />
     <!-- Microsoft.Testing.Platform extensions that add the "coverage" (Cobertura report) and "report-trx" (test results) options to dotnet test. -->
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
