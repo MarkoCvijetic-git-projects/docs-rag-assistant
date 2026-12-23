@@ -9,7 +9,7 @@ targetScope = 'subscription'
 @maxLength(8)
 param environmentName string = 'dev'
 
-@description('Region for all resources. Must offer gpt-5.4-mini and text-embedding-3-large as Global Standard (ADR-0005).')
+@description('Region for all resources. Must offer gpt-5.4-mini, text-embedding-3-large (ADR-0005) and gpt-5.5 (ADR-0008) as Global Standard.')
 param location string = 'swedencentral'
 
 @description('AI Search tier (ADR-0001): free for M1, basic once the semantic ranker and a larger corpus are needed (M4).')
@@ -35,6 +35,10 @@ param chatCapacityK int = 50
 @description('Embedding deployment capacity, in thousands of tokens per minute. Re-indexing is the peak load.')
 @minValue(1)
 param embeddingCapacityK int = 100
+
+@description('LLM judge deployment capacity, in thousands of tokens per minute. Only the eval runner uses it (ADR-0008).')
+@minValue(1)
+param judgeCapacityK int = 50
 
 var project = 'docsrag'
 var tags = {
@@ -72,6 +76,12 @@ module openai 'modules/openai.bicep' = {
         model: 'text-embedding-3-large'
         version: '1'
         capacityK: embeddingCapacityK
+      }
+      {
+        name: 'judge'
+        model: 'gpt-5.5'
+        version: '2026-04-24'
+        capacityK: judgeCapacityK
       }
     ]
     developerPrincipalId: developerPrincipalId

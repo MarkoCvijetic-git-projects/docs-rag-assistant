@@ -7,3 +7,4 @@ param location = 'swedencentral'
 param searchSku = 'free'
 param chatCapacityK = 50
 param embeddingCapacityK = 100
+param judgeCapacityK = 50
