@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Azure.Messaging.ServiceBus;
 using DocsRag.Application.Ingestion;
 
@@ -9,16 +10,18 @@ public sealed class ServiceBusIngestionQueue(ServiceBusSender sender) : IIngesti
 {
     public const string QueueName = "ingestion";
 
+    private static readonly JsonSerializerOptions Serializer = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
+
     public async Task EnqueueAsync(IngestDocumentMessage message, CancellationToken cancellationToken = default) =>
         await sender.SendMessageAsync(Write(message), cancellationToken);
 
     public static ServiceBusMessage Write(IngestDocumentMessage message)
     {
         ArgumentNullException.ThrowIfNull(message);
-        return new ServiceBusMessage(BinaryData.FromObjectAsJson(message, JsonSerializerOptions.Web))
+        return new ServiceBusMessage(BinaryData.FromObjectAsJson(message, Serializer))
         {
             ContentType = "application/json",
-            MessageId = $"{message.DocumentId}_{message.Version}",
+            MessageId = $"{message.DocumentId}_{message.Version}_{message.Action}",
         };
     }
 
@@ -28,7 +31,7 @@ public sealed class ServiceBusIngestionQueue(ServiceBusSender sender) : IIngesti
         ArgumentNullException.ThrowIfNull(body);
         try
         {
-            var message = body.ToObjectFromJson<IngestDocumentMessage>(JsonSerializerOptions.Web);
+            var message = body.ToObjectFromJson<IngestDocumentMessage>(Serializer);
             return string.IsNullOrEmpty(message?.DocumentId) || message.Version < 1 ? null : message;
         }
         catch (JsonException)

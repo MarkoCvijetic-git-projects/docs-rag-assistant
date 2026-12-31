@@ -7,6 +7,9 @@ namespace DocsRag.Api.Documents;
 
 public sealed record UploadResponse(string Id, int Version, string Status);
 
+/// <param name="Queued">Number of documents that will be indexed again.</param>
+public sealed record ReindexResponse(int Queued);
+
 public sealed record DocumentListResponse(IReadOnlyList<DocumentResponse> Items, string? ContinuationToken);
 
 /// <summary>Metadata of a document, with the state of its latest version. The blob path stays internal.</summary>
@@ -71,9 +74,14 @@ public static class DocumentEndpoints
 
         group.MapDelete("/{id:guid}", DeleteAsync)
             .WithName("DeleteDocument")
-            .WithSummary("Deletes a document and its files.")
-            .Produces(StatusCodes.Status204NoContent)
+            .WithSummary("Deletes a document, its files and its chunks. The document has status Deleting until that is done, and then gives 404.")
+            .Produces(StatusCodes.Status202Accepted)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        app.MapPost("/api/admin/reindex", async (ReindexDocumentsHandler handler, CancellationToken cancellationToken) =>
+                TypedResults.Accepted((string?)null, new ReindexResponse(await handler.HandleAsync(cancellationToken))))
+            .WithName("ReindexDocuments")
+            .WithSummary("Queues the active version of every document to be parsed, chunked and embedded again.");
 
         return app;
     }
@@ -168,7 +176,7 @@ public static class DocumentEndpoints
     private static async Task<IResult> DeleteAsync(Guid id, DeleteDocumentHandler handler, Caller caller, CancellationToken cancellationToken) =>
         await handler.HandleAsync(id.ToString("D"), caller, cancellationToken) switch
         {
-            DeleteOutcome.Deleted => TypedResults.NoContent(),
+            DeleteOutcome.Accepted => TypedResults.Accepted($"/api/documents/{id:D}"),
             DeleteOutcome.NotFound => NotFound(),
             DeleteOutcome.NotOwner => NotOwner(),
             _ => Conflict(),

@@ -88,6 +88,8 @@ The AppHost prints the dashboard URL (with a login token). There you can see eve
 curl -F "file=@handbook.md" -F "allowedGroups=everyone" <api-url>/api/documents
 curl -F "file=@handbook.md" -F "documentId=<id>" <api-url>/api/documents   # a new version
 curl <api-url>/api/documents
+curl -X DELETE <api-url>/api/documents/<id>
+curl -X POST <api-url>/api/admin/reindex                              # after a change of parsing or chunking
 ```
 
 The original goes to Blob Storage and the metadata to Cosmos DB, with status `Pending`. The `ingestion` Function then parses, chunks, embeds and indexes it, and the status becomes `Indexed` or `Failed` (with the reason in `error`). Markdown, Word and PDF files are supported, except scanned PDFs, which contain no text. The search index has to exist: "Index the corpus" below creates it.

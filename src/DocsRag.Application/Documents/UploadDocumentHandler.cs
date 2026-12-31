@@ -45,7 +45,7 @@ public sealed class UploadDocumentHandler(
         if (upload.DocumentId is { } id)
         {
             stored = await repository.GetAsync(id, cancellationToken);
-            if (stored is null || !stored.Document.IsVisibleTo(caller.Groups))
+            if (stored is null || stored.Document.IsDeleting || !stored.Document.IsVisibleTo(caller.Groups))
             {
                 return new UploadResult(UploadOutcome.NotFound);
             }

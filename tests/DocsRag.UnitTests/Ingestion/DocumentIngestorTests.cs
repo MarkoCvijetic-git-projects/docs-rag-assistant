@@ -173,6 +173,12 @@ public class DocumentIngestorTests
     {
         public List<IndexedChunk> Chunks { get; } = [];
 
+        public Task<IReadOnlyList<string>> FindKeysAsync(string documentId, int maxVersion, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task SwitchAsync(IReadOnlyCollection<string> activate, IReadOnlyCollection<string> delete, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
         public Task EnsureCreatedAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
         public Task UpsertAsync(IReadOnlyList<IndexedChunk> chunks, CancellationToken cancellationToken = default)

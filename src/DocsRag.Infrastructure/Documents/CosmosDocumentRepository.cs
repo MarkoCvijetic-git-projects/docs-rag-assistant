@@ -1,4 +1,5 @@
 using System.Net;
+using System.Runtime.CompilerServices;
 using DocsRag.Application.Documents;
 using DocsRag.Domain.Documents;
 using Microsoft.Azure.Cosmos;
@@ -66,6 +67,18 @@ public sealed class CosmosDocumentRepository(Container container) : IDocumentRep
         catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.BadRequest && continuationToken is not null)
         {
             throw new InvalidContinuationTokenException(ex);
+        }
+    }
+
+    public async IAsyncEnumerable<Document> ListAllAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        using var pages = container.GetItemQueryIterator<DocumentItem>("SELECT * FROM c WHERE c.type = 'document'");
+        while (pages.HasMoreResults)
+        {
+            foreach (var item in await pages.ReadNextAsync(cancellationToken))
+            {
+                yield return item.ToDocument();
+            }
         }
     }
 

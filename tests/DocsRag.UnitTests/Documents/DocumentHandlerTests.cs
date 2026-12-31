@@ -133,7 +133,7 @@ public class DocumentHandlerTests
     public async Task OnlyTheOwnerCanChangeADocument_AndOthersOutsideItsGroupsDoNotSeeIt()
     {
         var id = (await UploadAsync("one", groups: [Hr])).Document!.Id;
-        var delete = new DeleteDocumentHandler(_repository, _files);
+        var delete = new DeleteDocumentHandler(_repository, _queue);
 
         Assert.Equal(UploadOutcome.NotOwner, (await UploadAsync("two", documentId: id, caller: Colleague)).Outcome);
         Assert.Equal(UploadOutcome.NotFound, (await UploadAsync("two", documentId: id, caller: Outsider)).Outcome);
@@ -143,17 +143,36 @@ public class DocumentHandlerTests
     }
 
     [Fact]
-    public async Task Delete_RemovesTheFilesOfEveryVersionAndTheMetadata()
+    public async Task Delete_MarksTheDocumentAndQueuesIt_AndCanBeRepeated()
     {
         var id = (await UploadAsync("one")).Document!.Id;
-        await UploadAsync("two", documentId: id);
-        var other = (await UploadAsync("other")).Document!;
+        var delete = new DeleteDocumentHandler(_repository, _queue);
+        _queue.Messages.Clear();
+        _queue.Fails = true;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => delete.HandleAsync(id, Ana, TestContext.Current.CancellationToken));
+        _queue.Fails = false;
 
-        var outcome = await new DeleteDocumentHandler(_repository, _files).HandleAsync(id, Ana, TestContext.Current.CancellationToken);
+        Assert.Equal(DeleteOutcome.Accepted, await delete.HandleAsync(id, Ana, TestContext.Current.CancellationToken));
 
-        Assert.Equal(DeleteOutcome.Deleted, outcome);
-        Assert.Null(await StoredAsync(id));
-        Assert.Equal([other.Latest.BlobPath], _files.Files.Keys);
+        Assert.Equal(DocumentStatus.Deleting, (await StoredAsync(id))!.Latest.Status);
+        Assert.Equal([new IngestDocumentMessage(id, 1, IngestionAction.Delete)], _queue.Messages);
+        Assert.Equal(UploadOutcome.NotFound, (await UploadAsync("two", documentId: id)).Outcome);
+    }
+
+    [Fact]
+    public async Task Reindex_QueuesTheActiveVersions()
+    {
+        var active = (await UploadAsync("one")).Document!;
+        _repository.Put(active with { ActiveVersion = 1, Versions = [active.Latest, active.Latest with { Version = 2, Status = DocumentStatus.Failed }] });
+        await UploadAsync("never indexed");
+        var deleting = (await UploadAsync("deleting")).Document!;
+        _repository.Put(deleting with { ActiveVersion = 1, Versions = [deleting.Latest with { Status = DocumentStatus.Deleting }] });
+        _queue.Messages.Clear();
+
+        var queued = await new ReindexDocumentsHandler(_repository, _queue).HandleAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, queued);
+        Assert.Equal([new IngestDocumentMessage(active.Id, 1, IngestionAction.Reindex)], _queue.Messages);
     }
 
     [Fact]

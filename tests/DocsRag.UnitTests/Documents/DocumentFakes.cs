@@ -34,6 +34,15 @@ internal sealed class InMemoryDocumentRepository : IDocumentRepository
         return Task.FromResult(new DocumentPage(visible.Skip(skip).Take(limit).ToList(), next));
     }
 
+    public async IAsyncEnumerable<Document> ListAllAsync([System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        await Task.CompletedTask;
+        foreach (var stored in _items.Values.ToList())
+        {
+            yield return stored.Document;
+        }
+    }
+
     public Task SaveAsync(Document document, string? etag, CancellationToken cancellationToken = default)
     {
         Check(document.Id, etag);

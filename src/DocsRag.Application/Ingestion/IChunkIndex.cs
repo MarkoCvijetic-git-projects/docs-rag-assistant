@@ -3,8 +3,8 @@ using DocsRag.Domain.Documents;
 namespace DocsRag.Application.Ingestion;
 
 /// <summary>
-/// Port for writing chunks to the search index (Azure AI Search, ADR-0001). Ingestion only writes;
-/// reading goes through <c>IRetriever</c> (#11), so each side depends only on what it uses.
+/// Port for writing chunks to the search index (Azure AI Search, ADR-0001). Ingestion writes and cleans up;
+/// searching goes through <c>IRetriever</c> (#11), so each side depends only on what it uses.
 /// </summary>
 public interface IChunkIndex
 {
@@ -16,6 +16,18 @@ public interface IChunkIndex
     /// writing the same chunks twice gives the same index as writing them once.
     /// </summary>
     Task UpsertAsync(IReadOnlyList<IndexedChunk> chunks, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Keys of the chunks of a document, up to and including a version. A chunk written in the last seconds may be missing,
+    /// because Azure AI Search makes new entries searchable with a short delay. Add the keys that are known.
+    /// </summary>
+    Task<IReadOnlyList<string>> FindKeysAsync(string documentId, int maxVersion, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Deletes chunks and makes others active, in this order, so a search never finds both. Deleting a key that is gone is
+    /// fine; activating one that is gone is an error.
+    /// </summary>
+    Task SwitchAsync(IReadOnlyCollection<string> activate, IReadOnlyCollection<string> delete, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
