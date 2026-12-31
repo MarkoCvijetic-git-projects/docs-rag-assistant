@@ -1,6 +1,6 @@
 # ADR-0009: PdfPig for PDF parsing
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-31
 - **Issue:** #20
 
