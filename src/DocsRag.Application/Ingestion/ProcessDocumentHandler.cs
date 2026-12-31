@@ -66,7 +66,7 @@ public sealed class ProcessDocumentHandler(IDocumentRepository repository, IDocu
 
             if (result.ChunkCount == 0)
             {
-                return await RejectAsync("The document contains no text.");
+                return await RejectAsync("The document contains no text. Scanned pages can't be read.");
             }
 
             await UpdateAsync(
@@ -93,7 +93,7 @@ public sealed class ProcessDocumentHandler(IDocumentRepository repository, IDocu
         }
         catch (InvalidDataException)
         {
-            return await RejectAsync("The file is damaged or not in the expected format.");
+            return await RejectAsync("The file is damaged, protected with a password or not in the expected format.");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

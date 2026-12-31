@@ -37,67 +37,23 @@ public sealed class MarkdownDocumentParser : IDocumentParser
 
         var frontMatter = FrontMatter.Read(syntaxTree.Descendants<YamlFrontMatterBlock>().FirstOrDefault());
 
-        // Title fallback chain: front matter, then the first H1, then the file name ("annual-leave.md" -> "annual-leave").
-        var firstH1 = syntaxTree.OfType<HeadingBlock>().FirstOrDefault(h => h.Level == 1);
-        var title = frontMatter.GetValueOrDefault("title")
-            ?? (firstH1 is null ? null : PlainTextWriter.InlineText(firstH1.Inline))
-            ?? Path.GetFileNameWithoutExtension(fileName);
-
-        var sections = SplitIntoSections(syntaxTree, title);
-
-        return new ParsedDocument(title, SourceType.Markdown, sections, frontMatter.GetValueOrDefault("source_url"));
-    }
-
-    // Walks the top-level blocks and starts a new section at every heading.
-    // Only top-level headings count: a heading inside a list or a quote is content, not document structure.
-    private static List<DocumentSection> SplitIntoSections(MarkdownDocument syntaxTree, string title)
-    {
-        var sections = new List<DocumentSection>();
-
-        // Open headings from the outermost to the current one, e.g. [(1, "Handbook"), (2, "Leave"), (3, "Annual leave")].
-        var headingStack = new List<(int Level, string Text)>();
-        var body = new List<string>();
-
+        // Only top-level headings count: a heading inside a list or a quote is content, not document structure.
+        var sections = new SectionBuilder();
         foreach (var block in syntaxTree)
         {
             if (block is HeadingBlock heading)
             {
-                Flush();
-
-                // A new heading closes every open heading at the same or a deeper level:
-                // after "## Leave / ### Annual leave", a "## Pay" replaces both with "Pay".
-                headingStack.RemoveAll(h => h.Level >= heading.Level);
-                headingStack.Add((heading.Level, PlainTextWriter.InlineText(heading.Inline)));
-                continue;
+                sections.AddHeading(heading.Level, PlainTextWriter.InlineText(heading.Inline));
             }
-
-            var text = PlainTextWriter.BlockText(block);
-            if (text.Length > 0)
+            else
             {
-                body.Add(text);
+                sections.AddText(PlainTextWriter.BlockText(block));
             }
         }
 
-        Flush();
-        return sections;
+        // Title fallback chain: front matter, then the first H1, then the file name ("annual-leave.md" -> "annual-leave").
+        var title = frontMatter.GetValueOrDefault("title") ?? sections.FirstTopHeading ?? Path.GetFileNameWithoutExtension(fileName);
 
-        // Local function: closes the current section (if it has any text) under the current heading path.
-        void Flush()
-        {
-            if (body.Count == 0)
-            {
-                return; // a heading directly followed by a sub-heading has no text of its own; its name lives on in the sub-heading's path
-            }
-
-            var headings = headingStack
-                // The H1 that repeats the title is not part of the path: the title is stored separately, and the
-                // embedded text is "{title} > {headingPath}" (SPEC §9.3), so keeping it would repeat it.
-                .Where(h => !(h.Level == 1 && string.Equals(h.Text, title, StringComparison.OrdinalIgnoreCase)))
-                .Select(h => h.Text)
-                .ToArray();
-
-            sections.Add(new DocumentSection(headings, string.Join("\n\n", body)));
-            body.Clear();
-        }
+        return new ParsedDocument(title, SourceType.Markdown, sections.Build(title), frontMatter.GetValueOrDefault("source_url"));
     }
 }

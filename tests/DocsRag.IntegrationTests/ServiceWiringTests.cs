@@ -2,6 +2,7 @@ extern alias functions;
 
 using DocsRag.Application.Documents;
 using DocsRag.Application.Ingestion;
+using DocsRag.Domain.Documents;
 using functions::DocsRag.Ingestion.Functions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -54,5 +55,7 @@ public class ServiceWiringTests(WebApplicationFactory<Program> factory) : IClass
         using var host = builder.Build();
 
         Assert.NotNull(host.Services.GetRequiredService<ProcessDocumentHandler>());
+        // Every format that can be uploaded has a parser.
+        Assert.Equal(Enum.GetValues<SourceType>(), host.Services.GetServices<IDocumentParser>().Select(p => p.SourceType).Order());
     }
 }

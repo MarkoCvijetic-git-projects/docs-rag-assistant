@@ -6,6 +6,10 @@
   <ItemGroup>
     <!-- Markdown parser (CommonMark + extensions) that gives a syntax tree instead of HTML. -->
     <PackageReference Include="Markdig" />
+    <!-- PDF text with positions and font sizes. Runs in our process: no service, no cost per page (ADR-0009). -->
+    <PackageReference Include="PdfPig" />
+    <!-- Word files as typed XML elements (paragraphs, styles, tables). -->
+    <PackageReference Include="DocumentFormat.OpenXml" />
     <!-- Token counting with the embedding model's encoding, so chunk sizes are real model tokens. -->
     <PackageReference Include="Microsoft.ML.Tokenizers" />
     <PackageReference Include="Microsoft.ML.Tokenizers.Data.Cl100kBase" />

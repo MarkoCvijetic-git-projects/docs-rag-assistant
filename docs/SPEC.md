@@ -152,7 +152,7 @@ Details (#19):
 
 - The message holds only the document ID and version. The Function reads everything else when it handles the message, so a deleted document or an already indexed version is skipped.
 - A failed attempt records the error but leaves the status `Processing`. A second function reads the dead-letter queue and sets `Failed`, which also covers a worker that crashed. It completes the message: the document then holds the reason, and uploading the file again is the retry.
-- A file that can never be processed (no parser for the format, no text) is dead-lettered on the first attempt.
+- A file that can never be processed (damaged, password-protected, no text) is dead-lettered on the first attempt.
 - If the API can't send the message, the version is marked `Failed` right away. If the API stops between saving and sending, the version stays `Pending`, and uploading the same file again queues it.
 - Until the version switch (#21), a new version of an indexed document is indexed with `isActive = false`, so answers keep using the old one and never mix the two.
 
@@ -413,10 +413,10 @@ Data access goes through the `Microsoft.Azure.Cosmos` SDK behind `IDocumentRepos
 | Format | Library | Preserved structure |
 |---|---|---|
 | Markdown | Markdig | Heading hierarchy; code blocks kept whole; front matter → title |
-| Word (.docx) | DocumentFormat.OpenXml | Heading styles → hierarchy; tables → Markdown tables |
-| PDF | UglyToad.PdfPig | Page numbers; heading detection is heuristic (font size). Azure AI Document Intelligence (layout) is evaluated as an alternative in #20 |
+| Word (.docx) | DocumentFormat.OpenXml | Heading styles → hierarchy; lists; table rows (`a \| b`). No page numbers: the file does not store them |
+| PDF | UglyToad.PdfPig | Page numbers; headings are guessed from larger or bold fonts; repeated headers and footers are removed. No scanned pages (ADR-0009) |
 
-Each parser produces a common intermediate model: `ParsedDocument { Title, SourceType, SourceUrl?, Sections[ { Headings, Text, Page? } ] }`. `Headings` runs from the outermost to the innermost heading and leaves out the H1 that repeats the title, since the title is stored separately and prefixed to the embedded text (§9.3). `HeadingPath` is `Headings` joined with ` > `. Markdown is converted to plain text: markup is removed, while list markers, table rows (`a | b`) and fenced code blocks are kept.
+Each parser produces a common intermediate model: `ParsedDocument { Title, SourceType, SourceUrl?, Sections[ { Headings, Text, Page? } ] }`. `Headings` runs from the outermost to the innermost heading and leaves out the H1 that repeats the title, since the title is stored separately and prefixed to the embedded text (§9.3). `HeadingPath` is `Headings` joined with ` > `. Markdown is converted to plain text: markup is removed, while list markers, table rows (`a | b`) and fenced code blocks are kept. A PDF section also ends at the end of its page, so every section has one page number.
 
 ### 9.2 Chunking strategies (selected by configuration, compared in evals)
 
@@ -538,4 +538,4 @@ Recall@5 ≥ 0.85 · Groundedness ≥ 4/5 average · Refusal accuracy ≥ 0.9 ·
 | Decision | Tracked in | Blocks |
 |---|---|---|
 | API hosting: Container Apps vs App Service | #36 | M7 |
-| PDF parsing: PdfPig vs Document Intelligence | #20 | M3 |
+| PDF parsing: PdfPig vs Document Intelligence (ADR-0009, proposed) | #20 | M3 |
