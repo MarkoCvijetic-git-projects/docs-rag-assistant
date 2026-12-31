@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using DocsRag.Application.Documents;
+using DocsRag.Application.Ingestion;
 using DocsRag.Domain.Documents;
 using DocsRag.Infrastructure.Documents;
 
@@ -16,6 +17,7 @@ public class DocumentHandlerTests
 
     private readonly InMemoryDocumentRepository _repository = new();
     private readonly InMemoryFileStore _files = new();
+    private readonly InMemoryIngestionQueue _queue = new();
 
     [Fact]
     public async Task Upload_StoresTheFileAndPendingMetadata()
@@ -30,6 +32,7 @@ public class DocumentHandlerTests
         Assert.Null(document.ActiveVersion);
         Assert.Equal((1, DocumentStatus.Pending), (document.Latest.Version, document.Latest.Status));
         Assert.Equal("# Leave", Encoding.UTF8.GetString(_files.Files[document.Latest.BlobPath]));
+        Assert.Equal([new IngestDocumentMessage(document.Id, 1)], _queue.Messages);
     }
 
     [Fact]
@@ -65,6 +68,32 @@ public class DocumentHandlerTests
 
         Assert.Equal(UploadOutcome.Accepted, result.Outcome);
         Assert.Equal(2, result.Document!.Latest.Version);
+    }
+
+    [Fact]
+    public async Task Upload_ThatCannotBeQueued_IsMarkedFailedAndThrows()
+    {
+        _queue.Fails = true;
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => UploadAsync("one"));
+
+        var page = await _repository.ListAsync([], null, 10, null, TestContext.Current.CancellationToken);
+        var version = Assert.Single(page.Items).Latest;
+        Assert.Equal(DocumentStatus.Failed, version.Status);
+        Assert.NotNull(version.Error);
+    }
+
+    [Theory]
+    [InlineData(DocumentStatus.Pending, 2)]
+    [InlineData(DocumentStatus.Indexed, 1)]
+    public async Task Upload_OfTheSameContent_IsQueuedAgainOnlyWhilePending(DocumentStatus status, int messages)
+    {
+        var document = (await UploadAsync("one")).Document!;
+        _repository.Put(document with { Versions = [document.Latest with { Status = status }] });
+
+        Assert.Equal(UploadOutcome.Unchanged, (await UploadAsync("one", documentId: document.Id)).Outcome);
+
+        Assert.Equal(messages, _queue.Messages.Count);
     }
 
     [Fact]
@@ -151,7 +180,7 @@ public class DocumentHandlerTests
     private async Task<UploadResult> UploadAsync(string text, string[]? groups = null, string? documentId = null, Caller? caller = null)
     {
         using var content = new MemoryStream(Encoding.UTF8.GetBytes(text));
-        return await new UploadDocumentHandler(_repository, _files, TimeProvider.System).HandleAsync(
+        return await new UploadDocumentHandler(_repository, _files, _queue, TimeProvider.System).HandleAsync(
             new UploadDocument("leave.md", "text/markdown", content, groups ?? (documentId is null ? [AccessGroups.Everyone] : []), documentId),
             caller ?? Ana,
             TestContext.Current.CancellationToken);

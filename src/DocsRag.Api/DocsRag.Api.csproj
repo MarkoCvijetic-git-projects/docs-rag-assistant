@@ -9,8 +9,9 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Azure.Identity" />
-    <!-- Aspire client integrations: create the Blob and Cosmos DB clients from the connection the AppHost injects. -->
+    <!-- Aspire client integrations: create the Blob, Cosmos DB and Service Bus clients from the connection the AppHost injects. -->
     <PackageReference Include="Aspire.Azure.Storage.Blobs" />
     <PackageReference Include="Aspire.Microsoft.Azure.Cosmos" />
+    <PackageReference Include="Aspire.Azure.Messaging.ServiceBus" />
   </ItemGroup>
 </Project>

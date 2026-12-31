@@ -2,6 +2,7 @@ using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocsRag.AppHost.Tests;
 
@@ -63,6 +64,20 @@ public class AppModelTests
             .ToHashSet();
 
         Assert.Superset(new HashSet<string> { "documents-blob", "ingestion-queue", "docsrag", "openai", "search" }, references);
+    }
+
+    [Fact]
+    public async Task Ingestion_GetsTheQueueConnectionUnderTheNameItsTriggersUse()
+    {
+        await using var app = await BuildAppAsync();
+
+        // Publish mode gives the names without waiting for the emulators to have a port.
+        var configuration = await ExecutionConfigurationBuilder.Create(GetResource(app, "ingestion"))
+            .WithEnvironmentVariablesConfig()
+            .BuildAsync(new DistributedApplicationExecutionContext(DistributedApplicationOperation.Publish), NullLogger.Instance, TestContext.Current.CancellationToken);
+
+        // The Functions host reads "<connection>" or "<connection>__fullyQualifiedNamespace" (IngestionFunctions.cs).
+        Assert.Contains(configuration.EnvironmentVariables.Select(v => v.Key), name => name is "ingestion-queue" or "ingestion-queue__fullyQualifiedNamespace");
     }
 
     private static async Task<DistributedApplication> BuildAppAsync()

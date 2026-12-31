@@ -148,6 +148,14 @@ sequenceDiagram
 
 On failure the message is retried (max delivery count 5) and then dead-lettered. The document ends in status `Failed`.
 
+Details (#19):
+
+- The message holds only the document ID and version. The Function reads everything else when it handles the message, so a deleted document or an already indexed version is skipped.
+- A failed attempt records the error but leaves the status `Processing`. A second function reads the dead-letter queue and sets `Failed`, which also covers a worker that crashed. It completes the message: the document then holds the reason, and uploading the file again is the retry.
+- A file that can never be processed (no parser for the format, no text) is dead-lettered on the first attempt.
+- If the API can't send the message, the version is marked `Failed` right away. If the API stops between saving and sending, the version stays `Pending`, and uploading the same file again queues it.
+- Until the version switch (#21), a new version of an indexed document is indexed with `isActive = false`, so answers keep using the old one and never mix the two.
+
 ### 5.3 Query flow
 
 ```mermaid

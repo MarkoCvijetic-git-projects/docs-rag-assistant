@@ -1,0 +1,234 @@
+using DocsRag.Application.Ingestion;
+using DocsRag.Domain.Documents;
+using DocsRag.Infrastructure.Chunking;
+using DocsRag.Infrastructure.Messaging;
+using DocsRag.Infrastructure.Parsing;
+using DocsRag.UnitTests.Documents;
+using Microsoft.Extensions.AI;
+
+namespace DocsRag.UnitTests.Ingestion;
+
+public class ProcessDocumentHandlerTests
+{
+    private const string Id = "3f2b8c1e-0000-4000-8000-000000000001";
+
+    private readonly InMemoryDocumentRepository _repository = new();
+    private readonly InMemoryFileStore _files = new();
+    private readonly KeyedChunkIndex _index = new();
+    private readonly StubEmbeddings _embeddings = new();
+
+    private ProcessDocumentHandler Handler => new(
+        _repository, _files, new DocumentIngestor(
+            [new MarkdownDocumentParser()],
+            new FixedSizeChunker(EmbeddingTokenizer.Instance, new FixedSizeChunkerOptions()),
+            _embeddings, _index, new IngestionOptions()));
+
+    [Fact]
+    public async Task Process_IndexesTheVersionAndActivatesIt()
+    {
+        Put(Version(1));
+
+        var result = await ProcessAsync(1);
+
+        Assert.Equal(ProcessOutcome.Indexed, result.Outcome);
+        var document = await DocumentAsync();
+        Assert.Equal(1, document.ActiveVersion);
+        Assert.Equal((DocumentStatus.Indexed, 1, 7L), (document.Latest.Status, document.Latest.ChunkCount, document.Latest.EmbeddingTokens));
+        var chunk = Assert.Single(_index.Chunks.Values);
+        Assert.True(chunk.IsActive);
+        Assert.Equal(document.AllowedGroups, chunk.AllowedGroups);
+    }
+
+    [Fact]
+    public async Task Process_IsProcessingWhileItRuns()
+    {
+        Put(Version(1));
+        DocumentStatus? during = null;
+        _embeddings.OnCall = async () => during = (await DocumentAsync()).Latest.Status;
+
+        await ProcessAsync(1);
+
+        Assert.Equal(DocumentStatus.Processing, during);
+    }
+
+    [Fact]
+    public async Task Process_TheSameMessageTwice_DoesTheWorkOnce()
+    {
+        Put(Version(1));
+        await ProcessAsync(1);
+
+        Assert.Equal(ProcessOutcome.Skipped, (await ProcessAsync(1)).Outcome);
+
+        Assert.Equal(1, _embeddings.Calls);
+    }
+
+    [Fact]
+    public async Task Process_AfterACrash_OverwritesTheSameChunks()
+    {
+        Put(Version(1));
+        await ProcessAsync(1);
+        var keys = _index.Chunks.Keys.ToList();
+        Put(Version(1) with { Status = DocumentStatus.Processing }); // the worker stopped before it saved the result
+
+        Assert.Equal(ProcessOutcome.Indexed, (await ProcessAsync(1)).Outcome);
+
+        Assert.Equal(keys, _index.Chunks.Keys);
+    }
+
+    [Fact]
+    public async Task Process_ANewVersion_StaysInactiveWhileAnotherIsActive()
+    {
+        Put(Version(1), Version(2));
+        await ProcessAsync(1);
+
+        await ProcessAsync(2);
+
+        Assert.Equal(1, (await DocumentAsync()).ActiveVersion);
+        Assert.Equal([1], _index.Chunks.Values.Where(c => c.IsActive).Select(c => c.Version));
+    }
+
+    [Fact]
+    public async Task Process_WhenAnotherVersionBecomesActiveMeanwhile_FailsAndTheRetryIsInactive()
+    {
+        Put(Version(1), Version(2));
+        _embeddings.OnCall = async () => _repository.Put(await DocumentAsync() with { ActiveVersion = 1 });
+
+        await Assert.ThrowsAnyAsync<Exception>(() => ProcessAsync(2));
+        await ProcessAsync(2);
+
+        Assert.Equal(1, (await DocumentAsync()).ActiveVersion);
+        Assert.All(_index.Chunks.Values, c => Assert.False(c.IsActive));
+    }
+
+    [Fact]
+    public async Task Process_KeepsAVersionThatWasUploadedMeanwhile()
+    {
+        Put(Version(1));
+        _embeddings.OnCall = async () =>
+        {
+            var document = await DocumentAsync();
+            _repository.Put(document with { Versions = [.. document.Versions, Version(2)] });
+        };
+
+        await ProcessAsync(1);
+
+        Assert.Equal(
+            [DocumentStatus.Indexed, DocumentStatus.Pending], (await DocumentAsync()).Versions.Select(v => v.Status));
+    }
+
+    [Fact]
+    public async Task Process_ATemporaryError_ThrowsAndFailsOnlyAfterDeadLettering()
+    {
+        Put(Version(1));
+        _embeddings.OnCall = () => throw new HttpRequestException("https://internal.example");
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => ProcessAsync(1));
+        var version = (await DocumentAsync()).Latest;
+        Assert.Equal(DocumentStatus.Processing, version.Status);
+
+        await Handler.MarkFailedAsync(new IngestDocumentMessage(Id, 1), TestContext.Current.CancellationToken);
+
+        version = (await DocumentAsync()).Latest;
+        Assert.Equal(DocumentStatus.Failed, version.Status);
+        Assert.Equal("Processing failed (HttpRequestException).", version.Error);
+    }
+
+    [Theory]
+    [InlineData(SourceType.Pdf, "text")]
+    [InlineData(SourceType.Markdown, "   ")]
+    public async Task Process_AFileThatCanNeverWork_IsRejectedWithoutARetry(SourceType type, string text)
+    {
+        Put(Version(1, text) with { SourceType = type });
+
+        var result = await ProcessAsync(1);
+
+        Assert.Equal(ProcessOutcome.Rejected, result.Outcome);
+        Assert.Equal(result.Error, (await DocumentAsync()).Latest.Error);
+        Assert.Empty(_index.Chunks);
+    }
+
+    [Fact]
+    public async Task DeletedDocumentsAndIndexedVersions_AreLeftAlone()
+    {
+        Assert.Equal(ProcessOutcome.Skipped, (await ProcessAsync(1)).Outcome);
+
+        Put(Version(1));
+        await ProcessAsync(1);
+        await Handler.MarkFailedAsync(new IngestDocumentMessage(Id, 1), TestContext.Current.CancellationToken);
+
+        Assert.Equal(DocumentStatus.Indexed, (await DocumentAsync()).Latest.Status);
+    }
+
+    [Fact]
+    public void QueueMessage_ReadsBackAndRejectsOtherContent()
+    {
+        var message = new IngestDocumentMessage(Id, 2);
+
+        Assert.Equal(message, ServiceBusIngestionQueue.Read(ServiceBusIngestionQueue.Write(message).Body));
+        Assert.Null(ServiceBusIngestionQueue.Read(BinaryData.FromString("not json")));
+        Assert.Null(ServiceBusIngestionQueue.Read(BinaryData.FromString("{}")));
+    }
+
+    private void Put(params DocumentVersion[] versions) =>
+        _repository.Put(new Document(Id, "leave", "ana", [AccessGroups.Everyone], versions, DateTimeOffset.UnixEpoch));
+
+    private DocumentVersion Version(int number, string text = "# Leave\n\n25 days.")
+    {
+        var path = $"{Id}/v{number}/leave.md";
+        _files.Files[path] = System.Text.Encoding.UTF8.GetBytes(text);
+        return new DocumentVersion(
+            number, "leave.md", path, "text/markdown", SourceType.Markdown, text.Length, $"hash{number}", DocumentStatus.Pending, DateTimeOffset.UnixEpoch);
+    }
+
+    private Task<ProcessResult> ProcessAsync(int version) =>
+        Handler.HandleAsync(new IngestDocumentMessage(Id, version), TestContext.Current.CancellationToken);
+
+    private async Task<Document> DocumentAsync() =>
+        (await _repository.GetAsync(Id, TestContext.Current.CancellationToken))!.Document;
+
+    /// <summary>Keeps one chunk per key, like the real index.</summary>
+    private sealed class KeyedChunkIndex : IChunkIndex
+    {
+        public SortedDictionary<string, IndexedChunk> Chunks { get; } = new(StringComparer.Ordinal);
+
+        public Task EnsureCreatedAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task UpsertAsync(IReadOnlyList<IndexedChunk> chunks, CancellationToken cancellationToken = default)
+        {
+            foreach (var chunk in chunks)
+            {
+                Chunks[chunk.Id] = chunk;
+            }
+
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class StubEmbeddings : IEmbeddingGenerator<string, Embedding<float>>
+    {
+        public int Calls { get; private set; }
+
+        public Func<Task>? OnCall { get; set; }
+
+        public async Task<GeneratedEmbeddings<Embedding<float>>> GenerateAsync(
+            IEnumerable<string> values, EmbeddingGenerationOptions? options = null, CancellationToken cancellationToken = default)
+        {
+            Calls++;
+            if (OnCall is not null)
+            {
+                await OnCall();
+            }
+
+            return new GeneratedEmbeddings<Embedding<float>>(values.Select(_ => new Embedding<float>(new float[1024])))
+            {
+                Usage = new UsageDetails { InputTokenCount = 7 },
+            };
+        }
+
+        public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        public void Dispose()
+        {
+        }
+    }
+}
