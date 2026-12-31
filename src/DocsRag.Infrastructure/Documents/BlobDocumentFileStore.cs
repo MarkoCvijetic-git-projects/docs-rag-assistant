@@ -13,6 +13,9 @@ public sealed class BlobDocumentFileStore(BlobContainerClient container) : IDocu
         await container.GetBlobClient(path).UploadAsync(content, options, cancellationToken);
     }
 
+    public Task<Stream> OpenReadAsync(string path, CancellationToken cancellationToken = default) =>
+        container.GetBlobClient(path).OpenReadAsync(cancellationToken: cancellationToken);
+
     public async Task DeleteAllAsync(string documentId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrEmpty(documentId); // an empty prefix would match every document

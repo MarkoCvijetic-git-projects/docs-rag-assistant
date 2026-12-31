@@ -35,6 +35,8 @@ public interface IDocumentFileStore
 {
     Task SaveAsync(string path, Stream content, string contentType, CancellationToken cancellationToken = default);
 
+    Task<Stream> OpenReadAsync(string path, CancellationToken cancellationToken = default);
+
     /// <summary>Deletes the files of every version. Does nothing when there are none, so it is safe to repeat.</summary>
     Task DeleteAllAsync(string documentId, CancellationToken cancellationToken = default);
 }

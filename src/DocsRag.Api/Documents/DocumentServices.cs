@@ -1,5 +1,8 @@
+using Azure.Messaging.ServiceBus;
 using DocsRag.Application.Documents;
+using DocsRag.Application.Ingestion;
 using DocsRag.Infrastructure.Documents;
+using DocsRag.Infrastructure.Messaging;
 using Microsoft.Azure.Cosmos;
 
 namespace DocsRag.Api.Documents;
@@ -15,6 +18,10 @@ public static class DocumentServices
         builder.AddAzureCosmosDatabase(
             "docsrag", configureClientOptions: (_, options) => options.UseSystemTextJsonSerializerWithOptions = DocumentItem.Serializer);
 
+        builder.AddAzureServiceBusClient("ingestion-queue");
+
+        builder.Services.AddSingleton<IIngestionQueue>(sp =>
+            new ServiceBusIngestionQueue(sp.GetRequiredService<ServiceBusClient>().CreateSender(ServiceBusIngestionQueue.QueueName)));
         builder.Services.AddSingleton<IDocumentFileStore, BlobDocumentFileStore>();
         builder.Services.AddSingleton<IDocumentRepository>(sp =>
             new CosmosDocumentRepository(sp.GetRequiredService<Database>().GetContainer("documents")));

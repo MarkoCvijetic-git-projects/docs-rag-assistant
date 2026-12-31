@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using DocsRag.Application.Documents;
+using DocsRag.Application.Ingestion;
 using DocsRag.UnitTests.Documents;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -20,6 +21,7 @@ public class DocumentEndpointTests(WebApplicationFactory<Program> factory)
             {
                 services.AddSingleton<IDocumentRepository>(new InMemoryDocumentRepository());
                 services.AddSingleton<IDocumentFileStore>(new InMemoryFileStore());
+                services.AddSingleton<IIngestionQueue>(new InMemoryIngestionQueue());
             }))
         .CreateClient();
 
