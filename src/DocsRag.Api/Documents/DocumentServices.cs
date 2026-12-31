@@ -33,6 +33,7 @@ public static class DocumentServices
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<UploadDocumentHandler>();
         builder.Services.AddScoped<DeleteDocumentHandler>();
+        builder.Services.AddScoped<ReindexDocumentsHandler>();
 
         return builder;
     }

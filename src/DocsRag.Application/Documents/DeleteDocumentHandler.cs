@@ -1,19 +1,23 @@
+using DocsRag.Application.Ingestion;
+using DocsRag.Domain.Documents;
+
 namespace DocsRag.Application.Documents;
 
 public enum DeleteOutcome
 {
-    Deleted,
+    /// <summary>The document is marked as <see cref="DocumentStatus.Deleting"/> and the worker will remove it.</summary>
+    Accepted,
     NotFound,
     NotOwner,
     Conflict,
 }
 
 /// <summary>
-/// Deletes a document's files and then its metadata. The metadata goes last: if a step fails, the document is still
-/// there and the delete can be repeated. Chunks in the search index are removed with #21, by the ingestion identity;
-/// the API may only read the index (SPEC §6).
+/// Starts deleting a document. The worker does the rest (<see cref="ProcessDocumentHandler"/>), because the API may only
+/// read the search index (SPEC §6). The mark is saved before the message is sent: if sending fails, the document is still
+/// there as <c>Deleting</c>, and deleting it again sends the message again.
 /// </summary>
-public sealed class DeleteDocumentHandler(IDocumentRepository repository, IDocumentFileStore files)
+public sealed class DeleteDocumentHandler(IDocumentRepository repository, IIngestionQueue queue)
 {
     public async Task<DeleteOutcome> HandleAsync(string id, Caller caller, CancellationToken cancellationToken = default)
     {
@@ -25,22 +29,24 @@ public sealed class DeleteDocumentHandler(IDocumentRepository repository, IDocum
             return DeleteOutcome.NotFound;
         }
 
-        if (stored.Document.OwnerUserId != caller.UserId)
+        var document = stored.Document;
+        if (document.OwnerUserId != caller.UserId)
         {
             return DeleteOutcome.NotOwner;
         }
 
-        await files.DeleteAllAsync(id, cancellationToken);
-
+        var deleting = document.Latest with { Status = DocumentStatus.Deleting, Error = null };
         try
         {
-            await repository.DeleteAsync(id, stored.ETag, cancellationToken);
+            await repository.SaveAsync(
+                document with { Versions = [.. document.Versions.SkipLast(1), deleting] }, stored.ETag, cancellationToken);
         }
         catch (DocumentConflictException)
         {
             return DeleteOutcome.Conflict;
         }
 
-        return DeleteOutcome.Deleted;
+        await queue.EnqueueAsync(new IngestDocumentMessage(id, deleting.Version, IngestionAction.Delete), cancellationToken);
+        return DeleteOutcome.Accepted;
     }
 }

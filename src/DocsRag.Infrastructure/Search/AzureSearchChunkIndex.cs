@@ -17,6 +17,12 @@ public sealed class AzureSearchChunkIndex : IChunkIndex
     /// </summary>
     private const int UploadBatchSize = 100;
 
+    /// <summary>The service limit. These actions carry only a key and a flag, so the size of the request is no concern.</summary>
+    private const int SwitchBatchSize = 1000;
+
+    private const string IdField = "id";
+    private const string IsActiveField = "isActive";
+
     private readonly SearchIndexClient _indexClient;
     private readonly SearchClient _searchClient;
     private readonly string _indexName;
@@ -66,4 +72,43 @@ public sealed class AzureSearchChunkIndex : IChunkIndex
             await _searchClient.IndexDocumentsAsync(IndexDocumentsBatch.Upload(batch), options, cancellationToken);
         }
     }
+
+    public async Task<IReadOnlyList<string>> FindKeysAsync(string documentId, int maxVersion, CancellationToken cancellationToken = default)
+    {
+        // SearchFilter quotes the values, so an ID can't change the filter.
+        var options = new SearchOptions
+        {
+            Filter = SearchFilter.Create($"documentId eq {documentId} and version le {maxVersion}"),
+            Select = { IdField },
+        };
+
+        // Without Size the client follows the result pages until the end.
+        var response = await _searchClient.SearchAsync<SearchDocument>(searchText: null, options, cancellationToken);
+        var keys = new List<string>();
+        await foreach (var hit in response.Value.GetResultsAsync().WithCancellation(cancellationToken))
+        {
+            keys.Add(hit.Document.GetString(IdField));
+        }
+
+        return keys;
+    }
+
+    public async Task SwitchAsync(
+        IReadOnlyCollection<string> activate, IReadOnlyCollection<string> delete, CancellationToken cancellationToken = default)
+    {
+        foreach (var batch in SwitchActions(activate, delete).Chunk(SwitchBatchSize))
+        {
+            await _searchClient.IndexDocumentsAsync(
+                IndexDocumentsBatch.Create(batch), new IndexDocumentsOptions { ThrowOnAnyError = true }, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Deletes come first. A document of up to about 500 chunks per version fits in one request, so the change is
+    /// practically instant. A larger one has no chunks for a moment, which is better than answers from two versions.
+    /// </summary>
+    public static IEnumerable<IndexDocumentsAction<SearchDocument>> SwitchActions(IEnumerable<string> activate, IEnumerable<string> delete) =>
+        delete.Select(key => IndexDocumentsAction.Delete(new SearchDocument { [IdField] = key }))
+            // Merge changes only the given field, and fails when the chunk is gone. MergeOrUpload would create an empty one.
+            .Concat(activate.Select(key => IndexDocumentsAction.Merge(new SearchDocument { [IdField] = key, [IsActiveField] = true })));
 }

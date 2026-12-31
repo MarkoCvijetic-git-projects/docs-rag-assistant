@@ -22,6 +22,9 @@ public interface IDocumentRepository
         string? continuationToken,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Every document, regardless of its groups. Only for background and admin work, never for a user's list.</summary>
+    IAsyncEnumerable<Document> ListAllAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Creates the document when <paramref name="etag"/> is null, otherwise replaces the version that was read.</summary>
     /// <exception cref="DocumentConflictException">The document changed since it was read, or already exists.</exception>
     Task SaveAsync(Document document, string? etag, CancellationToken cancellationToken = default);

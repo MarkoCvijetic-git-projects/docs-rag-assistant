@@ -53,9 +53,13 @@ public class DocumentEndpointTests(WebApplicationFactory<Program> factory)
         Assert.Equal(0, list.GetProperty("items").GetArrayLength());
 
         (status, _) = await SendAsync(client, HttpMethod.Delete, $"/api/documents/{id}");
-        Assert.Equal(HttpStatusCode.NoContent, status);
-        (status, _) = await SendAsync(client, HttpMethod.Get, $"/api/documents/{id}");
-        Assert.Equal(HttpStatusCode.NotFound, status);
+        Assert.Equal(HttpStatusCode.Accepted, status);
+        (_, document) = await SendAsync(client, HttpMethod.Get, $"/api/documents/{id}");
+        Assert.Equal("Deleting", document.GetProperty("status").GetString());
+
+        (status, var reindex) = await SendAsync(client, HttpMethod.Post, "/api/admin/reindex");
+        Assert.Equal(HttpStatusCode.Accepted, status);
+        Assert.Equal(0, reindex.GetProperty("queued").GetInt32());
     }
 
     [Fact]
@@ -117,6 +121,7 @@ public class DocumentEndpointTests(WebApplicationFactory<Program> factory)
 
         Assert.Equal(HttpStatusCode.NotFound, (await UploadAsync(client, "text", "everyone")).Status);
         Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(client, HttpMethod.Get, "/api/documents")).Status);
+        Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(client, HttpMethod.Post, "/api/admin/reindex")).Status);
     }
 
     private static async Task<(HttpStatusCode Status, JsonElement Body)> UploadAsync(

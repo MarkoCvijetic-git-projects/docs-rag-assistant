@@ -141,9 +141,9 @@ sequenceDiagram
     Fn->>Fn: parse → sections → chunks
     Fn->>AOAI: embed chunks (batched)
     Fn->>AIS: upsert chunks (isActive = false)
-    Fn->>AIS: activate v{n}, deactivate v{n-1}
-    Fn->>AIS: delete v{n-1} chunks
-    Fn->>DB: status = Indexed (chunkCount, tokens)
+    Fn->>DB: activeVersion = n, chunkCount, tokens
+    Fn->>AIS: delete v{n-1} chunks, activate v{n}
+    Fn->>DB: status = Indexed
 ```
 
 On failure the message is retried (max delivery count 5) and then dead-lettered. The document ends in status `Failed`.
@@ -154,7 +154,6 @@ Details (#19):
 - A failed attempt records the error but leaves the status `Processing`. A second function reads the dead-letter queue and sets `Failed`, which also covers a worker that crashed. It completes the message: the document then holds the reason, and uploading the file again is the retry.
 - A file that can never be processed (damaged, password-protected, no text) is dead-lettered on the first attempt.
 - If the API can't send the message, the version is marked `Failed` right away. If the API stops between saving and sending, the version stays `Pending`, and uploading the same file again queues it.
-- Until the version switch (#21), a new version of an indexed document is indexed with `isActive = false`, so answers keep using the old one and never mix the two.
 
 ### 5.3 Query flow
 
@@ -267,7 +266,8 @@ Details of the document endpoints (#18):
 - An upload identical to the latest version returns `200` and stores nothing, unless that version failed: then it is a retry and becomes a new version.
 - The list takes `status` (of the latest version), `limit` (1 to 100, default 50) and `continuationToken`, and returns `{ items, continuationToken }`.
 - A document the caller may not see gives `404`, the same as one that doesn't exist. Changing someone else's visible document gives `403`, and a lost race between two changes gives `409`.
-- `DELETE` removes the files and the metadata. Removing the chunks comes with #21, because `id-api` may only read the index.
+- `DELETE` returns `202` and the document gets the status `Deleting`. The worker removes its chunks, files and metadata, and then it gives `404` (ADR-0010).
+- `POST /api/admin/reindex` returns `202` with `{ queued }`. It uses the original files, so it covers uploaded documents, not the seed corpus, which `scripts/ingest-local.cs` indexes.
 
 ### Chat
 
@@ -393,8 +393,10 @@ stateDiagram-v2
     Processing --> Indexed: chunks active
     Processing --> Failed: max retries / dead-letter
     Failed --> Pending: retry / re-upload
-    Indexed --> Pending: new version / re-index
-    Indexed --> Deleted: delete
+    Failed --> Deleting: delete
+    Indexed --> Processing: re-index
+    Indexed --> Deleting: delete
+    Deleting --> [*]: chunks, files and metadata removed
 ```
 
 ### 8.3 Physical model (Cosmos DB, ADR-0004)
@@ -438,7 +440,9 @@ Tokens are counted with `Microsoft.ML.Tokenizers` using the embedding model's en
 
 - The chunk ID is deterministic, so reprocessing the same version overwrites the same chunks instead of creating duplicates.
 - A content hash on upload: re-uploading an identical file is a no-op.
-- Version switch (FR-3): index the new version with `isActive = false`, flip `isActive` on the new and old chunks in one merge batch (up to 1,000 per batch; larger documents switch in a few batches within seconds), then delete the old chunks.
+- Version switch (FR-3): the new version is indexed with `isActive = false`. Then `activeVersion` is set in Cosmos DB, where the ETag lets only one of two workers win, and an older version never replaces a newer one. Then one batch deletes the old chunks and activates the new ones, in this order (up to 1,000 changes per batch). A larger document has no chunks for a moment, but answers never mix two versions.
+- Every step can be repeated. An attempt that finds its document deleted, or a newer version active, removes the chunks it has written.
+- Re-index (FR-5) indexes the active version again under the same keys and keeps it active. Chunks that no longer exist are deleted at the end.
 
 ## 10. Retrieval and answer generation
 

@@ -7,6 +7,9 @@ public enum DocumentStatus
     Processing,
     Indexed,
     Failed,
+
+    /// <summary>The owner deleted the document. The worker removes its chunks, files and metadata.</summary>
+    Deleting,
 }
 
 /// <summary>One uploaded file of a document. A new upload adds a version and never changes an earlier one.</summary>
@@ -21,7 +24,7 @@ public sealed record DocumentVersion(
     DocumentStatus Status,
     DateTimeOffset UploadedAt)
 {
-    /// <summary>Why processing failed; only with <see cref="DocumentStatus.Failed"/>.</summary>
+    /// <summary>Why processing failed; also why the last attempt failed while it is still retried.</summary>
     public string? Error { get; init; }
 
     public int? ChunkCount { get; init; }
@@ -42,6 +45,8 @@ public sealed record Document(
     public int? ActiveVersion { get; init; }
 
     public DocumentVersion Latest => Versions[^1];
+
+    public bool IsDeleting => Latest.Status == DocumentStatus.Deleting;
 
     /// <summary>The same rule as the search filter (ADR-0002): shared with everyone, or with one of the user's groups.</summary>
     public bool IsVisibleTo(IEnumerable<string> userGroups) =>
