@@ -90,7 +90,7 @@ curl -F "file=@handbook.md" -F "documentId=<id>" <api-url>/api/documents   # a n
 curl <api-url>/api/documents
 ```
 
-The original goes to Blob Storage and the metadata to Cosmos DB, with status `Pending`. The `ingestion` Function then parses, chunks, embeds and indexes it, and the status becomes `Indexed` or `Failed` (with the reason in `error`). Only Markdown can be processed until #20. The search index has to exist: "Index the corpus" below creates it.
+The original goes to Blob Storage and the metadata to Cosmos DB, with status `Pending`. The `ingestion` Function then parses, chunks, embeds and indexes it, and the status becomes `Indexed` or `Failed` (with the reason in `error`). Markdown, Word and PDF files are supported, except scanned PDFs, which contain no text. The search index has to exist: "Index the corpus" below creates it.
 
 ### Index the corpus
 

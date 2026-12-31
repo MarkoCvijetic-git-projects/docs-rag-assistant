@@ -47,6 +47,8 @@ public static class IngestionServices
 
         builder.Services.AddSingleton(options);
         builder.Services.AddSingleton<IDocumentParser, MarkdownDocumentParser>();
+        builder.Services.AddSingleton<IDocumentParser, PdfDocumentParser>();
+        builder.Services.AddSingleton<IDocumentParser, DocxDocumentParser>();
         builder.Services.AddSingleton<IChunker>(_ => new FixedSizeChunker(EmbeddingTokenizer.Instance, new FixedSizeChunkerOptions()));
         builder.Services.AddSingleton<DocumentIngestor>();
         builder.Services.AddSingleton<ProcessDocumentHandler>();
