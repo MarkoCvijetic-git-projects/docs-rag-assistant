@@ -542,4 +542,3 @@ Recall@5 ≥ 0.85 · Groundedness ≥ 4/5 average · Refusal accuracy ≥ 0.9 ·
 | Decision | Tracked in | Blocks |
 |---|---|---|
 | API hosting: Container Apps vs App Service | #36 | M7 |
-| PDF parsing: PdfPig vs Document Intelligence (ADR-0009, proposed) | #20 | M3 |
